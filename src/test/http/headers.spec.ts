@@ -1,9 +1,40 @@
 import assert from "node:assert";
+import { once } from "node:events";
+import { createServer } from "node:net";
 import { describe, test } from "node:test";
 import { Headers, fetch as wreqFetch } from "../../wreq-js.js";
 import { headerIndex, httpUrl } from "../helpers/http.js";
 
 describe("HTTP headers", () => {
+  test("preserves repeated response values from interleaved wire headers", { timeout: 5000 }, async () => {
+    const server = createServer((socket) => {
+      socket.once("data", () => {
+        socket.end(
+          "HTTP/1.1 200 OK\r\nX-Test-A: first, second\r\nX-Test-B: middle\r\n" +
+            "X-Test-A: third\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok",
+        );
+      });
+    });
+    server.listen(0, "127.0.0.1");
+    try {
+      await once(server, "listening");
+      const address = server.address();
+      assert(address && typeof address !== "string");
+      const response = await wreqFetch(`http://127.0.0.1:${address.port}/`, { timeout: 2000 });
+      assert.deepStrictEqual(response.headers.getAll("x-test-a"), ["first, second", "third"]);
+      assert.deepStrictEqual(
+        response.rawHeaders.filter(([name]) => name === "x-test-a"),
+        [
+          ["x-test-a", "first, second"],
+          ["x-test-a", "third"],
+        ],
+      );
+      assert.strictEqual(await response.text(), "ok");
+    } finally {
+      server.close();
+    }
+  });
+
   test("disables default headers when requested", async () => {
     const customAccept = "*/*";
     const response = await wreqFetch(httpUrl("/headers"), {

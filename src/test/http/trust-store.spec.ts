@@ -10,6 +10,19 @@ if (!CUSTOM_CA_URL || !SELF_SIGNED_URL) {
 }
 
 describe("Trust store selection", () => {
+  test("browser profile does not bypass default certificate verification", async () => {
+    const options = { browser: "chrome_142", timeout: 10_000 } as const;
+    const url = `${SELF_SIGNED_URL}/json`;
+    await assert.rejects(wreqFetch(url, options), /certificate[_ ]verify[_ ]failed/i);
+
+    const session = await createSession(options);
+    try {
+      await assert.rejects(session.fetch(url), /certificate[_ ]verify[_ ]failed/i);
+    } finally {
+      await session.close();
+    }
+  });
+
   test("combined trustStore is the default and accepts the custom CA endpoint", async () => {
     const response = await wreqFetch(`${CUSTOM_CA_URL}/json`, {
       browser: "chrome_142",

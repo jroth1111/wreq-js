@@ -688,6 +688,16 @@ describe("WebSocket", () => {
     }
   });
 
+  test("refuses WebSocket extension offers and unexpected negotiation", async () => {
+    await assert.rejects(
+      websocket(WS_TEST_URL, { headers: { "sec-websocket-extensions": "permessage-deflate" } }),
+      /WebSocket extensions are not supported/,
+    );
+    const target = new URL(WS_TEST_URL);
+    target.searchParams.set("unsupportedExtension", "1");
+    await assert.rejects(websocket(target), /unsupported WebSocket extension/);
+  });
+
   test("session.websocket stores Set-Cookie from the upgrade response in the session jar", async () => {
     const session = await createSession({ browser: "chrome_142" });
 

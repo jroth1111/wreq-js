@@ -20,6 +20,36 @@ const PORT = new URL(SELF_SIGNED_URL).port;
 const PINNED_URL = `https://${PINNED_HOST}:${PORT}/json`;
 
 describe("DNS resolve override", () => {
+  test("rejects IP-literal pin keys before making a request", async () => {
+    await assert.rejects(
+      wreqFetch("http://127.0.0.1:1", { resolve: { "127.0.0.1": "127.0.0.2" } }),
+      /resolve keys must be DNS hostnames/,
+    );
+  });
+
+  test("does not silently drop a pin when a proxy would route the request", async () => {
+    let connections = 0;
+    const proxy = createServer();
+    proxy.on("connection", (socket) => {
+      connections += 1;
+      socket.destroy();
+    });
+    await new Promise<void>((resolve) => proxy.listen(0, "127.0.0.1", resolve));
+    const { port } = proxy.address() as AddressInfo;
+    try {
+      await assert.rejects(
+        wreqFetch(PINNED_URL, {
+          proxy: `http://127.0.0.1:${port}`,
+          resolve: { [`${PINNED_HOST.toUpperCase()}.`]: "127.0.0.1" },
+        }),
+        /DNS override requires a direct connection/,
+      );
+      assert.equal(connections, 0);
+    } finally {
+      await new Promise<void>((resolve) => proxy.close(() => resolve()));
+    }
+  });
+
   test("routes an otherwise unresolvable host to the provided address", async () => {
     const transport = await createTransport({
       browser: "chrome_142",

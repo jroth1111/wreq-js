@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { STATUS_CODES } from "node:http";
 import { Readable } from "node:stream";
 import { ReadableStream, TextDecoderStream, type TransformStream } from "node:stream/web";
+import { DEFAULT_REQUEST_TIMEOUT_MS } from "./browser-session.js";
 import { BROWSER_ALIASES } from "./generated-types.js";
 import { nativeRequire as require } from "./native-require.js";
 import type {
@@ -68,6 +69,7 @@ interface NativeWebSocketOptions {
   headers: HeaderTuple[];
   protocols?: string[];
   proxy?: string;
+  disableDefaultHeaders?: boolean;
   maxFrameSize?: number;
   maxMessageSize?: number;
   onMessage: (data: string | Buffer) => void;
@@ -81,6 +83,7 @@ interface NativeWebSocketSessionOptions {
   transportId: string;
   headers: HeaderTuple[];
   protocols?: string[];
+  disableDefaultHeaders?: boolean;
   maxFrameSize?: number;
   maxMessageSize?: number;
   onMessage: (data: string | Buffer) => void;
@@ -120,8 +123,10 @@ interface NativeRequestOptions {
   resolve?: ResolveMap;
   timeout?: number;
   redirect?: "follow" | "manual" | "error";
+  httpVersion?: "1.1" | "2";
   sessionId: string;
   ephemeral: boolean;
+  cookiePolicy?: WreqRequestInit["cookiePolicy"];
   disableDefaultHeaders?: boolean;
   insecure?: boolean;
   trustStore?: TrustStoreMode;
@@ -316,7 +321,6 @@ const bodyHandleFinalizer =
 // Tracks the newest Chrome rather than pinning a version that silently goes stale.
 const DEFAULT_BROWSER: BrowserProfile = BROWSER_ALIASES.chrome;
 const DEFAULT_OS: EmulationOS = "macos";
-const DEFAULT_REQUEST_TIMEOUT_MS = 300_000;
 const DEFAULT_TRUST_STORE: TrustStoreMode = "combined";
 const SUPPORTED_OSES: readonly EmulationOS[] = ["windows", "macos", "linux", "android", "ios"];
 
@@ -585,6 +589,16 @@ export class Headers implements Iterable<[string, string]> {
     const entry = this.store.get("set-cookie");
     if (!entry) return [];
     return [...entry.values];
+  }
+
+  /**
+   * Every value received for `name`, one element per header line, in arrival order. Unlike `get()`,
+   * values are not joined with ", ", so a value that itself contains a comma stays intact.
+   */
+  getAll(name: string): string[] {
+    const normalized = this.normalizeName(name);
+    const entry = this.store.get(normalized.key);
+    return entry ? [...entry.values] : [];
   }
 
   has(name: string): boolean {
@@ -995,6 +1009,15 @@ export class Response {
     return this.headersInstance;
   }
 
+  /**
+   * Response header lines as received: one tuple per line, repeated names kept as separate tuples and
+   * never comma-joined. Lines that share a name keep their relative order. The native layer
+   * iterates an http::HeaderMap, so the original interleaving across names is not preserved.
+   */
+  get rawHeaders(): HeaderTuple[] {
+    return this.headersInit.map(([name, value]) => [name, value] as HeaderTuple);
+  }
+
   get cookies(): Record<string, string | string[]> {
     if (!this.cookiesRecord) {
       const record: Record<string, string | string[]> = Object.create(null);
@@ -1311,6 +1334,20 @@ export class Session implements SessionHandle {
     return this.defaults;
   }
 
+  get defaultRequestTimeout(): number {
+    return this.defaults.timeout ?? DEFAULT_REQUEST_TIMEOUT_MS;
+  }
+
+  /** @internal */
+  getConfiguredProfileHeaders(): HeaderTuple[] | undefined {
+    const mode = this.defaults.transportMode;
+    if (mode.emulationJson) {
+      const emulation = JSON.parse(mode.emulationJson) as SerializedCustomEmulation;
+      if (emulation.headers !== undefined) return emulation.headers;
+    }
+    return mode.kind === "preset" ? getEmulationHeaders(mode.browser, mode.os).toTuples() : undefined;
+  }
+
   async fetch(input: string | URL | Request, init?: WreqRequestInit): Promise<Response> {
     this.ensureActive();
     const config: WreqRequestInit = init ? { ...init, session: this } : { session: this };
@@ -1433,6 +1470,9 @@ export class Session implements SessionHandle {
           sessionId: this.id,
           transportId,
           headers: headersToTuples(normalized.options.headers ?? {}),
+          ...(normalized.options.disableDefaultHeaders !== undefined && {
+            disableDefaultHeaders: normalized.options.disableDefaultHeaders,
+          }),
           ...(protocols && protocols.length > 0 && { protocols }),
           ...(normalized.options.maxFrameSize !== undefined && { maxFrameSize: normalized.options.maxFrameSize }),
           ...(normalized.options.maxMessageSize !== undefined && {
@@ -2211,6 +2251,9 @@ function normalizeCustomTlsOptions(options: CustomTlsOptions | undefined): Custo
   if (options.greaseEnabled !== undefined) {
     normalized.greaseEnabled = options.greaseEnabled;
   }
+  if (options.greaseSigalgsEnabled !== undefined) {
+    normalized.greaseSigalgsEnabled = options.greaseSigalgsEnabled;
+  }
   if (options.enableOcspStapling !== undefined) {
     normalized.enableOcspStapling = options.enableOcspStapling;
   }
@@ -2246,6 +2289,27 @@ function normalizeCustomTlsOptions(options: CustomTlsOptions | undefined): Custo
   }
   if (options.sigalgsList !== undefined) {
     normalized.sigalgsList = options.sigalgsList;
+  }
+  if (options.verifyAlgorithmPrefs !== undefined) {
+    if (!Array.isArray(options.verifyAlgorithmPrefs)) {
+      throw new RequestError("emulation.tlsOptions.verifyAlgorithmPrefs must be an array");
+    }
+    for (const algorithm of options.verifyAlgorithmPrefs) {
+      validateIntegerInRange(algorithm, 0, 65535, "emulation.tlsOptions.verifyAlgorithmPrefs");
+    }
+    normalized.verifyAlgorithmPrefs = [...options.verifyAlgorithmPrefs];
+  }
+  if (options.requestedTrustAnchors !== undefined) {
+    if (typeof options.requestedTrustAnchors !== "string") {
+      throw new RequestError("emulation.tlsOptions.requestedTrustAnchors must be a hex string");
+    }
+    const hex = options.requestedTrustAnchors.startsWith("0x")
+      ? options.requestedTrustAnchors.slice(2)
+      : options.requestedTrustAnchors;
+    if (hex.length % 2 !== 0 || !/^[0-9a-fA-F]*$/.test(hex)) {
+      throw new RequestError("emulation.tlsOptions.requestedTrustAnchors must be an even-length hex string");
+    }
+    normalized.requestedTrustAnchors = hex.toLowerCase();
   }
 
   if (options.recordSizeLimit !== undefined) {
@@ -2652,6 +2716,12 @@ function applyNativeEmulationMode(
   }
 }
 
+function toRequestError(error: unknown): RequestError {
+  if (error instanceof RequestError) return error;
+  const notSent = error instanceof Error && "requestPhase" in error && error.requestPhase === "before-send";
+  return new RequestError(String(error), notSent ? "before-send" : "unknown");
+}
+
 async function dispatchRequest(
   options: NativeRequestOptions,
   requestUrl: string,
@@ -2665,10 +2735,7 @@ async function dispatchRequest(
     try {
       payload = (await nativeBinding.request(options, requestId, false)) as NativeResponse;
     } catch (error) {
-      if (error instanceof RequestError) {
-        throw error;
-      }
-      throw new RequestError(String(error));
+      throw toRequestError(error);
     }
 
     return new Response(payload, requestUrl);
@@ -2687,22 +2754,16 @@ async function dispatchRequest(
   // (impossible here since we checked `!signal` above). Cast is safe; avoids non-null assertion lint.
   const abortHandler = setupAbort(signal, cancelNative) as AbortHandler;
 
-  const pending = Promise.race([nativeBinding.request(options, requestId, true), abortHandler.promise]);
-
   let payload: NativeResponse;
 
   try {
-    payload = (await pending) as NativeResponse;
+    payload = await Promise.race([nativeBinding.request(options, requestId, true), abortHandler.promise]);
   } catch (error) {
     if (isAbortError(error)) {
       throw error;
     }
 
-    if (error instanceof RequestError) {
-      throw error;
-    }
-
-    throw new RequestError(String(error));
+    throw toRequestError(error);
   } finally {
     abortHandler.cleanup();
   }
@@ -2765,7 +2826,10 @@ export async function fetch(input: string | URL | Request, init?: WreqRequestIni
 
   // Only normalize headers when provided; avoids per-request header allocations on hot paths.
   // If the caller already provides HeaderTuple[], pass it through.
-  let headerTuples = mergeHeaderTuples(sessionDefaults?.defaultHeaders, config.headers);
+  let headerTuples = mergeHeaderTuples(
+    config.disableDefaultHeaders ? undefined : sessionDefaults?.defaultHeaders,
+    config.headers,
+  );
   if (serializedBody.contentType && !hasHeaderName(headerTuples, "content-type")) {
     if (!headerTuples) {
       headerTuples = [];
@@ -2818,8 +2882,14 @@ export async function fetch(input: string | URL | Request, init?: WreqRequestIni
   if (config.redirect !== undefined) {
     requestOptions.redirect = config.redirect;
   }
+  if (config.httpVersion !== undefined) {
+    requestOptions.httpVersion = config.httpVersion;
+  }
   if (config.disableDefaultHeaders !== undefined) {
     requestOptions.disableDefaultHeaders = config.disableDefaultHeaders;
+  }
+  if (config.cookiePolicy !== undefined) {
+    requestOptions.cookiePolicy = config.cookiePolicy;
   }
   if (config.compress !== undefined) {
     requestOptions.compress = config.compress;
@@ -3371,6 +3441,9 @@ function normalizeStandaloneWebSocketOptions(options?: Partial<WebSocketOptions>
   if (options.headers !== undefined) {
     normalized.headers = options.headers;
   }
+  if (options.disableDefaultHeaders !== undefined) {
+    normalized.disableDefaultHeaders = options.disableDefaultHeaders;
+  }
   if (options.proxy !== undefined) {
     normalized.proxy = options.proxy;
   }
@@ -3425,6 +3498,9 @@ function normalizeSessionWebSocketOptions(options?: Partial<SessionWebSocketOpti
 
   if (options.headers !== undefined) {
     normalized.headers = options.headers;
+  }
+  if (options.disableDefaultHeaders !== undefined) {
+    normalized.disableDefaultHeaders = options.disableDefaultHeaders;
   }
   if (options.protocols !== undefined) {
     normalized.protocols = options.protocols;
@@ -4223,6 +4299,9 @@ export async function websocket(
       const nativeOptions: NativeWebSocketOptions = {
         url: normalized.url,
         headers: headersToTuples(normalized.options.headers ?? {}),
+        ...(normalized.options.disableDefaultHeaders !== undefined && {
+          disableDefaultHeaders: normalized.options.disableDefaultHeaders,
+        }),
         ...(protocols && protocols.length > 0 && { protocols }),
         ...(normalized.options.proxy !== undefined && { proxy: normalized.options.proxy }),
         ...(normalized.options.maxFrameSize !== undefined && { maxFrameSize: normalized.options.maxFrameSize }),
@@ -4259,6 +4338,7 @@ export type {
   Http2StreamDependency,
   RandomProfile,
   RandomProfileOptions,
+  RequestCookiePolicy,
   RequestDiagnostics,
   RequestEvent,
   RequestEventType,
@@ -4279,6 +4359,34 @@ export type {
 } from "./types.js";
 
 export { RequestError };
+
+export { chrome158MacosEmulation, chrome158MacosProfileHeaders } from "./chrome-profiles.js";
+export type { Chrome158MacosOptions } from "./chrome-profiles.js";
+
+export {
+  BrowserRequestError,
+  CHROME_HEADER_ORDER_BOOK,
+  CHROME_HEAD_ORDERS,
+  checkChromeIdentity,
+  composeBrowserRequest,
+  composeRedirectHop,
+  createHeaderOrderBook,
+  defaultSiteResolver,
+  redirectRequestState,
+} from "./browser-request.js";
+export type {
+  BrowserCookie,
+  BrowserRequestErrorCode,
+  BrowserRequestInit,
+  ComposedRequest,
+  HeaderOrderBook,
+  SiteResolver,
+  WriteRedirectPolicy,
+} from "./browser-request.js";
+export { FingerprintParseError, parseAkamaiH2, parseJa3 } from "./fingerprint-strings.js";
+export type { AkamaiResult, Ja3Extras, Ja3Result } from "./fingerprint-strings.js";
+export { browserFetch, classifyTransportFailure } from "./browser-session.js";
+export type { BrowserFetchOptions, BrowserFetchResult, BrowserSession } from "./browser-session.js";
 
 export default {
   fetch,

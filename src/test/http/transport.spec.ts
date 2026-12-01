@@ -251,6 +251,15 @@ describe("Transport API", () => {
       const body = await response.json<{ headers: Record<string, string> }>();
       assert.strictEqual(body.headers["X-Session"], "alpha");
 
+      const explicitOnly = await session.fetch(httpUrl("/headers"), {
+        disableDefaultHeaders: true,
+        headers: { "X-Explicit": "sent" },
+        timeout: 10_000,
+      });
+      const explicitBody = await explicitOnly.json<{ headers: Record<string, string> }>();
+      assert.strictEqual(explicitBody.headers["X-Session"], undefined);
+      assert.strictEqual(explicitBody.headers["X-Explicit"], "sent");
+
       const override = await session.fetch(httpUrl("/headers"), {
         headers: { "X-Session": "beta" },
         timeout: 10_000,

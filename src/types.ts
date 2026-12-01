@@ -10,6 +10,12 @@ export type { BrowserAlias, BrowserProfile, EmulationOS };
  * - "ephemeral": create an isolated, single-use session.
  */
 export type CookieMode = "session" | "ephemeral";
+export type RequestCookiePolicy =
+  | "omit"
+  | "same-site"
+  | "cross-site"
+  | "cross-site-navigation"
+  | "cross-site-navigation-get";
 
 /**
  * Minimal handle implemented by {@link Session}. Exposed for integrations
@@ -104,13 +110,15 @@ export type TrustStoreMode = "combined" | "mozilla" | "defaultPaths";
 /**
  * Overrides DNS resolution for specific hosts.
  *
- * Each key is a hostname and each value is one address, or an array of fallback addresses,
+ * Each key is a DNS hostname (not an IP literal) and each value is one address, or an array of fallback addresses,
  * written as `ip` or `ip:port`. Following reqwest/wreq semantics the port is optional and ignored,
  * the request URL's port is always used.
  *
  * Useful for pinning a host to an address you have already resolved and vetted,
  * split-horizon DNS, or testing against a local server under a real hostname.
  *
+ * A listed host must use a direct connection. If an explicit or system proxy
+ * matches it, the request is refused before connecting.
  * Only the listed hosts are overridden. A redirect to any other host is resolved
  * through normal DNS, so when the pin guards against SSRF, use `redirect: "manual"`
  * and vet each `Location` before following it.
@@ -156,6 +164,8 @@ export interface CustomTlsOptions {
   enableEchGrease?: boolean;
   permuteExtensions?: boolean;
   greaseEnabled?: boolean;
+  /** Include one random GREASE value at the start of signature_algorithms. */
+  greaseSigalgsEnabled?: boolean;
   enableOcspStapling?: boolean;
   enableSignedCertTimestamps?: boolean;
   recordSizeLimit?: number;
@@ -166,6 +176,10 @@ export interface CustomTlsOptions {
   curvesList?: string;
   cipherList?: string;
   sigalgsList?: string;
+  /** Raw TLS SignatureScheme values used for the signature_algorithms extension, in order. */
+  verifyAlgorithmPrefs?: number[];
+  /** Hex-encoded one-byte-length-prefixed TLS trust anchor IDs, excluding the outer extension length. */
+  requestedTrustAnchors?: string;
   certificateCompressionAlgorithms?: Array<"zlib" | "brotli" | "zstd">;
   extensionPermutation?: number[];
   aesHwOverride?: boolean;
@@ -452,6 +466,13 @@ export interface RequestInit {
   cookieMode?: CookieMode;
 
   /**
+   * Applies a cookie policy to a single request and its response. Requires manual
+   * redirects, disabled default headers, and no explicit Cookie header.
+   * When omitted, the native jar uses its ordinary request rules.
+   */
+  cookiePolicy?: RequestCookiePolicy;
+
+  /**
    * Session instance to bind this request to. When provided, {@link cookieMode}
    * automatically behaves like `"session"`.
    */
@@ -463,9 +484,14 @@ export interface RequestInit {
   sessionId?: string;
 
   /**
-   * Disable default headers from browser emulation. When enabled, only explicitly
-   * provided headers will be sent with the request, preventing emulation headers
-   * from being automatically added or appended.
+   * HTTP protocol version to require for this request. Use `"1.1"` for an HTTP/1.1
+   * connection or `"2"` for HTTP/2. Omit it to let ALPN negotiate normally.
+   */
+  httpVersion?: "1.1" | "2";
+
+  /**
+   * Disable browser emulation and session default headers. Explicit request headers
+   * are still sent, and protocol-required headers and cookie handling are unaffected.
    * @default false
    */
   disableDefaultHeaders?: boolean;
@@ -964,6 +990,13 @@ export interface WebSocketOptions {
   headers?: HeadersInit;
 
   /**
+   * Disable browser-emulation default headers on the upgrade request. Explicit headers
+   * and protocol-required WebSocket headers are still sent.
+   * @default false
+   */
+  disableDefaultHeaders?: boolean;
+
+  /**
    * Proxy URL to route the connection through (e.g., 'http://proxy.example.com:8080').
    * Proxy support depends on the native layer and proxy scheme.
    */
@@ -1081,8 +1114,11 @@ export interface NativeWebSocketConnection {
  * ```
  */
 export class RequestError extends TypeError {
-  constructor(message: string) {
+  readonly requestPhase: "before-send" | "unknown";
+
+  constructor(message: string, requestPhase: "before-send" | "unknown" = "unknown") {
     super(message);
     this.name = "RequestError";
+    this.requestPhase = requestPhase;
   }
 }
