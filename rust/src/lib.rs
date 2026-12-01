@@ -5,10 +5,10 @@ mod websocket;
 
 use anyhow::anyhow;
 use client::{
-    HTTP_RUNTIME, RedirectMode, RequestEvent, RequestOptions, Response, SessionCookieInput,
-    TrustStoreMode, clear_managed_session, create_managed_session, create_managed_transport,
-    drop_body_stream, drop_managed_session, drop_managed_transport, generate_session_id,
-    get_all_session_cookies, get_session_cookies, make_request,
+    CookiePolicy, HTTP_RUNTIME, RedirectMode, RequestEvent, RequestOptions, Response,
+    SessionCookieInput, TrustStoreMode, clear_managed_session, create_managed_session,
+    create_managed_transport, drop_body_stream, drop_managed_session, drop_managed_transport,
+    generate_session_id, get_all_session_cookies, get_session_cookies, make_request,
     read_body_all as native_read_body_all, read_body_chunk as native_read_body_chunk,
     set_session_cookie, set_session_cookies,
 };
@@ -189,6 +189,13 @@ fn parse_resolve_from_object(
         };
         let host = key_str.value(cx);
         let value: Handle<JsValue> = obj.get(cx, host.as_str())?;
+        let host_key = host.strip_suffix('.').unwrap_or(&host).to_ascii_lowercase();
+        if host_key.is_empty() || host_key.trim_matches(['[', ']']).parse::<IpAddr>().is_ok() {
+            return cx.throw_type_error("resolve keys must be DNS hostnames, not IP literals");
+        }
+        if entries.iter().any(|(name, _)| name == &host_key) {
+            return cx.throw_type_error("resolve contains duplicate canonical hostnames");
+        }
 
         let raw_values = if let Ok(array) = value.downcast::<JsArray, _>(cx) {
             array.to_vec(cx)?
@@ -213,7 +220,7 @@ fn parse_resolve_from_object(
         }
 
         if !addrs.is_empty() {
-            entries.push((host, addrs));
+            entries.push((host_key, addrs));
         }
     }
 
@@ -340,6 +347,32 @@ fn js_object_to_request_options(
         .map(|v| v.value(cx))
         .unwrap_or(false);
 
+    let cookie_policy = match obj.get_opt::<JsValue, _, _>(cx, "cookiePolicy")? {
+        None => CookiePolicy::Default,
+        Some(value) => {
+            let value = value.downcast_or_throw::<JsString, _>(cx)?.value(cx);
+            match value.as_str() {
+                "omit" => CookiePolicy::Omit,
+                "same-site" => CookiePolicy::SameSite,
+                "cross-site" => CookiePolicy::CrossSite,
+                "cross-site-navigation" => CookiePolicy::CrossSiteNavigation,
+                "cross-site-navigation-get" => CookiePolicy::CrossSiteNavigationGet,
+                _ => return cx.throw_type_error("Invalid cookiePolicy"),
+            }
+        }
+    };
+    if cookie_policy != CookiePolicy::Default
+        && (!matches!(redirect, RedirectMode::Manual)
+            || !disable_default_headers
+            || headers
+                .iter()
+                .any(|(name, _)| name.eq_ignore_ascii_case("cookie")))
+    {
+        return cx.throw_type_error(
+            "cookiePolicy requires manual redirects, disabled default headers, and no explicit Cookie header",
+        );
+    }
+
     let insecure = obj
         .get_opt(cx, "insecure")?
         .and_then(|v: Handle<JsValue>| v.downcast::<JsBoolean, _>(cx).ok())
@@ -357,6 +390,12 @@ fn js_object_to_request_options(
         .and_then(|v: Handle<JsValue>| v.downcast::<JsBoolean, _>(cx).ok())
         .map(|v| v.value(cx))
         .unwrap_or(true);
+
+    let http_version = obj
+        .get_opt(cx, "httpVersion")?
+        .and_then(|v: Handle<JsValue>| v.downcast::<JsString, _>(cx).ok())
+        .map(|v| v.value(cx))
+        .filter(|v| !v.trim().is_empty());
 
     let transport_id = obj
         .get_opt(cx, "transportId")?
@@ -408,9 +447,11 @@ fn js_object_to_request_options(
         proxy,
         timeout,
         redirect,
+        http_version,
         session_id,
         ephemeral,
         disable_default_headers,
+        cookie_policy,
         insecure,
         trust_store,
         transport_id,
@@ -655,6 +696,23 @@ fn request_event_to_js_object<'a, C: Context<'a>>(
 }
 
 // Main request function exported to Node.js
+fn reject_request<'a, C: Context<'a>>(
+    cx: &mut C,
+    error: anyhow::Error,
+    manual_redirects: bool,
+) -> JsResult<'a, JsObject> {
+    let not_sent = manual_redirects
+        && error
+            .downcast_ref::<wreq::Error>()
+            .is_some_and(wreq::Error::is_connect);
+    let exception = cx.error(format!("{:#}", error))?;
+    if not_sent {
+        let phase = cx.string("before-send");
+        exception.set(cx, "requestPhase", phase)?;
+    }
+    cx.throw(exception)
+}
+
 fn request(mut cx: FunctionContext) -> JsResult<JsPromise> {
     // Get the options object
     let options_obj = cx.argument::<JsObject>(0)?;
@@ -686,6 +744,7 @@ fn request(mut cx: FunctionContext) -> JsResult<JsPromise> {
     // Convert JS object to Rust struct
     let options = js_object_to_request_options(&mut cx, options_obj, event_sink)?;
     let error_event_sink = options.event_sink.clone();
+    let manual_redirects = matches!(options.redirect, RedirectMode::Manual);
 
     let (deferred, promise) = cx.promise();
 
@@ -704,11 +763,7 @@ fn request(mut cx: FunctionContext) -> JsResult<JsPromise> {
             // Send result back to JS
             deferred.settle_with(&settle_channel, move |mut cx| match result {
                 Ok(response) => response_to_js_object(&mut cx, response),
-                Err(e) => {
-                    // Format error with full chain for better debugging
-                    let error_msg = format!("{:#}", e);
-                    cx.throw_error(error_msg)
-                }
+                Err(e) => reject_request(&mut cx, e, manual_redirects),
             });
         });
 
@@ -738,11 +793,7 @@ fn request(mut cx: FunctionContext) -> JsResult<JsPromise> {
         // Send result back to JS
         deferred.settle_with(&settle_channel, move |mut cx| match result {
             Ok(response) => response_to_js_object(&mut cx, response),
-            Err(e) => {
-                // Format error with full chain for better debugging
-                let error_msg = format!("{:#}", e);
-                cx.throw_error(error_msg)
-            }
+            Err(e) => reject_request(&mut cx, e, manual_redirects),
         });
     });
 
@@ -1357,6 +1408,12 @@ fn websocket_connect(mut cx: FunctionContext) -> JsResult<JsPromise> {
         .and_then(|v: Handle<JsValue>| v.downcast::<JsString, _>(&mut cx).ok())
         .map(|v| Arc::<str>::from(v.value(&mut cx)));
 
+    let disable_default_headers = options_obj
+        .get_opt(&mut cx, "disableDefaultHeaders")?
+        .and_then(|v: Handle<JsValue>| v.downcast::<JsBoolean, _>(&mut cx).ok())
+        .map(|v| v.value(&mut cx))
+        .unwrap_or(false);
+
     let (on_message, on_close, on_error) = extract_ws_callbacks(&mut cx, &options_obj)?;
 
     let options = WebSocketOptions {
@@ -1367,6 +1424,7 @@ fn websocket_connect(mut cx: FunctionContext) -> JsResult<JsPromise> {
         headers,
         protocols,
         proxy,
+        disable_default_headers,
         max_frame_size,
         max_message_size,
     };
@@ -1432,6 +1490,11 @@ fn websocket_connect_session(mut cx: FunctionContext) -> JsResult<JsPromise> {
     let protocols = extract_ws_protocols(&mut cx, &options_obj)?;
     let max_frame_size = extract_optional_ws_size(&mut cx, &options_obj, "maxFrameSize")?;
     let max_message_size = extract_optional_ws_size(&mut cx, &options_obj, "maxMessageSize")?;
+    let disable_default_headers = options_obj
+        .get_opt(&mut cx, "disableDefaultHeaders")?
+        .and_then(|v: Handle<JsValue>| v.downcast::<JsBoolean, _>(&mut cx).ok())
+        .map(|v| v.value(&mut cx))
+        .unwrap_or(false);
     let (on_message, on_close, on_error) = extract_ws_callbacks(&mut cx, &options_obj)?;
 
     let (deferred, promise) = cx.promise();
@@ -1448,6 +1511,7 @@ fn websocket_connect_session(mut cx: FunctionContext) -> JsResult<JsPromise> {
                 &protocols,
                 max_frame_size,
                 max_message_size,
+                disable_default_headers,
             )
             .await?;
             let id = setup_ws_callbacks(

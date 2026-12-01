@@ -31,6 +31,7 @@ pub struct WebSocketOptions {
     pub headers: Vec<(String, String)>,
     pub protocols: Vec<String>,
     pub proxy: Option<Arc<str>>,
+    pub disable_default_headers: bool,
     pub max_frame_size: Option<usize>,
     pub max_message_size: Option<usize>,
 }
@@ -154,6 +155,7 @@ pub async fn connect_websocket(
         &emulation_orig_headers,
         options.max_frame_size,
         options.max_message_size,
+        options.disable_default_headers,
         None,
     )
     .await
@@ -168,6 +170,7 @@ pub async fn connect_websocket_with_session(
     protocols: &[String],
     max_frame_size: Option<usize>,
     max_message_size: Option<usize>,
+    disable_default_headers: bool,
 ) -> Result<(
     WsConnection,
     futures_util::stream::SplitStream<WebSocket>,
@@ -236,6 +239,7 @@ pub async fn connect_websocket_with_session(
         &resolved.emulation_orig_headers,
         max_frame_size,
         max_message_size,
+        disable_default_headers,
         Some(handshake_cookies),
     )
     .await
@@ -315,6 +319,7 @@ async fn connect_websocket_with_client(
     emulation_orig_headers: &OrigHeaderMap,
     max_frame_size: Option<usize>,
     max_message_size: Option<usize>,
+    disable_default_headers: bool,
     handshake_cookies: Option<HandshakeCookies>,
 ) -> Result<(
     WsConnection,
@@ -323,6 +328,10 @@ async fn connect_websocket_with_client(
 )> {
     // Create WebSocket request
     let mut request = WebSocketRequestBuilder::new(request);
+
+    if disable_default_headers {
+        request = request.default_headers(false);
+    }
 
     // Apply custom headers
     for (key, value) in headers.iter() {
@@ -343,7 +352,12 @@ async fn connect_websocket_with_client(
 
     // Set original header casing for HTTP/1.1 (Cloudflare rejects lowercase).
     // Merges emulation-level origHeaders with standard WS headers and user headers.
-    request = request.orig_headers(build_ws_orig_headers(emulation_orig_headers, headers));
+    let base_orig_headers = if disable_default_headers {
+        &OrigHeaderMap::new()
+    } else {
+        emulation_orig_headers
+    };
+    request = request.orig_headers(build_ws_orig_headers(base_orig_headers, headers));
 
     // Send upgrade request
     let ws_response = request
@@ -365,8 +379,8 @@ async fn connect_websocket_with_client(
         .get("sec-websocket-extensions")
         .and_then(|value| value.to_str().ok())
         .map(|value| value.to_string());
-
-    // Upgrade to WebSocket
+    // Upgrade to WebSocket. wreq validates that any returned extension was
+    // actually offered and configures the negotiated compression context.
     let websocket = ws_response.into_websocket().await?;
 
     // Split into sender and receiver

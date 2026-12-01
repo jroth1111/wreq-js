@@ -10,7 +10,7 @@ crate-type = ["cdylib"]
 
 [dependencies]
 # HTTP client with browser impersonation
-wreq = { version = "0.16.5", default-features = false, features = ["cookies", "gzip", "brotli", "deflate", "zstd", "charset", "system-proxy", "socks", "ws", "stream", "webpki-roots", "tokio-rt"] }
+wreq = { version = "0.16.5", default-features = false, features = ["cookies", "cookies-psl", "gzip", "brotli", "deflate", "zstd", "charset", "system-proxy", "socks", "ws", "stream", "webpki-roots", "tokio-rt"] }
 wreq-util = { version = "0.2.1", features = ["emulation-serde", "tokio-rt", "emulation-compression"] }
 webpki-root-certs = "1.0.12"
 
@@ -51,9 +51,20 @@ wreq-util = { version = "0.2.1", features = ["emulation-serde", "tokio-rt", "emu
 
 [dev-dependencies]
 btls = "0.5.6"
+brotli = "8.0.2"
 
 [profile.release]
 opt-level = 3
 lto = true
 codegen-units = 1
 debug = false
+
+
+[patch.crates-io]
+wreq = { path = "vendor/wreq-0.16.5" }
+http2 = { path = "vendor/http2-0.5.17" }
+tungstenite = { path = "vendor/tungstenite-0.29.0" }
+tokio-tungstenite = { path = "vendor/tokio-tungstenite-0.29.0" }
+btls = { git = "https://github.com/0x676e67/btls", rev = "e8ff52e92998dda9274953c59d32c2a56a5862f6" }
+btls-sys = { git = "https://github.com/0x676e67/btls", rev = "e8ff52e92998dda9274953c59d32c2a56a5862f6" }
+tokio-btls = { git = "https://github.com/0x676e67/btls", rev = "e8ff52e92998dda9274953c59d32c2a56a5862f6" }

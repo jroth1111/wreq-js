@@ -14,11 +14,11 @@ use tokio::runtime::Runtime;
 use tokio::sync::Mutex;
 use tokio_util::sync::CancellationToken;
 use uuid::Uuid;
-use wreq::cookie::Jar;
-use wreq::header::OrigHeaderMap;
+use wreq::cookie::{CookieStore, Cookies, Jar};
+use wreq::header::{HeaderValue, OrigHeaderMap};
 use wreq::tls::TlsInfo;
 use wreq::tls::trust::CertStore;
-use wreq::{Client as HttpClient, Method, Proxy, redirect};
+use wreq::{Client as HttpClient, Method, Proxy, Version, redirect};
 
 use crate::custom_emulation::resolve_emulation;
 use wreq_util::{Platform as BrowserEmulationOS, Profile as BrowserEmulation};
@@ -132,9 +132,11 @@ pub struct RequestOptions {
     pub proxy: Option<Arc<str>>,
     pub timeout: u64,
     pub redirect: RedirectMode,
+    pub http_version: Option<String>,
     pub session_id: String,
     pub ephemeral: bool,
     pub disable_default_headers: bool,
+    pub cookie_policy: CookiePolicy,
     pub insecure: bool,
     pub trust_store: TrustStoreMode,
     pub transport_id: Option<String>,
@@ -147,6 +149,48 @@ pub struct RequestOptions {
     pub capture_diagnostics: bool,
     pub resolve: Vec<(String, Vec<SocketAddr>)>,
     pub event_sink: Option<RequestEventSink>,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum CookiePolicy {
+    #[default]
+    Default,
+    Omit,
+    SameSite,
+    CrossSite,
+    CrossSiteNavigation,
+    CrossSiteNavigationGet,
+}
+
+struct ContextualCookieStore {
+    jar: Arc<Jar>,
+    policy: CookiePolicy,
+}
+
+impl CookieStore for ContextualCookieStore {
+    fn set_cookies(&self, headers: &mut dyn Iterator<Item = &HeaderValue>, uri: &wreq::Uri) {
+        if self.policy == CookiePolicy::CrossSite {
+            for raw in headers
+                .filter_map(|value| value.to_str().ok())
+                .filter_map(|value| cookie::Cookie::parse(value).ok())
+            {
+                if raw.same_site() == Some(cookie::SameSite::None) && raw.secure() == Some(true) {
+                    self.jar.add(raw.into_owned(), uri);
+                }
+            }
+        } else {
+            self.jar.set_cookies(headers, uri);
+        }
+    }
+
+    fn cookies(&self, uri: &wreq::Uri, version: Version) -> Cookies {
+        self.jar
+            .cookies_with(uri, version, |cookie| match cookie.same_site() {
+                Some(cookie::SameSite::None) => cookie.secure() == Some(true),
+                Some(cookie::SameSite::Strict) => false,
+                _ => self.policy == CookiePolicy::CrossSiteNavigationGet,
+            })
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -684,7 +728,9 @@ async fn make_request_inner(
         body,
         timeout,
         redirect,
+        http_version,
         disable_default_headers,
+        cookie_policy,
         compress,
         capture_diagnostics,
         event_sink,
@@ -721,7 +767,11 @@ async fn make_request_inner(
     // Merge with emulation-level origHeaders so that custom emulation header
     // casing/order is preserved even when the request adds explicit headers.
     if !headers.is_empty() {
-        let mut orig = resolved.emulation_orig_headers.clone();
+        let mut orig = if disable_default_headers {
+            OrigHeaderMap::new()
+        } else {
+            resolved.emulation_orig_headers.clone()
+        };
         for (key, value) in headers.iter() {
             request = request.header(key, value);
             orig.insert(key.clone());
@@ -742,6 +792,15 @@ async fn make_request_inner(
     // Apply redirect policy
     request = request.redirect(redirect.as_policy());
 
+    if let Some(version) = http_version.as_deref() {
+        let version = match version {
+            "1.1" => Version::HTTP_11,
+            "2" => Version::HTTP_2,
+            other => return Err(anyhow!("Unsupported httpVersion: {}", other)),
+        };
+        request = request.version(version);
+    }
+
     // Apply body if present
     if let Some(body) = body {
         request = request.body(body);
@@ -752,7 +811,14 @@ async fn make_request_inner(
         request = request.timeout(Duration::from_millis(timeout));
     }
 
-    request = request.cookie_provider(cookie_jar);
+    request = match cookie_policy {
+        CookiePolicy::Omit => request,
+        CookiePolicy::Default | CookiePolicy::SameSite => request.cookie_provider(cookie_jar),
+        policy => request.cookie_provider(ContextualCookieStore {
+            jar: cookie_jar,
+            policy,
+        }),
+    };
 
     emit_request_event(
         &event_sink,
@@ -896,7 +962,9 @@ fn build_client(config: &TransportConfig) -> Result<ResolvedClient> {
     )?;
     let emulation_orig_headers = emulation.orig_headers.clone();
 
-    let mut client_builder = HttpClient::builder().emulation(emulation);
+    let mut client_builder = HttpClient::builder()
+        .emulation(emulation)
+        .retry(wreq::retry::Policy::never());
 
     if let Some(proxy_url) = config.proxy.as_deref() {
         let proxy = Proxy::all(proxy_url).context("Failed to create proxy")?;
@@ -958,6 +1026,7 @@ fn build_ephemeral_client(config: &SessionConfig) -> Result<ResolvedClient> {
 
     let mut client_builder = HttpClient::builder()
         .emulation(emulation)
+        .retry(wreq::retry::Policy::never())
         .pool_max_idle_per_host(0);
 
     if let Some(proxy_url) = config.proxy.as_deref() {
@@ -1103,18 +1172,35 @@ mod tests {
                 "{label}"
             );
         }
-        for label in ["firefox_151", "firefox_android_135", "safari_26.4", "safari_ios_26.2", "okhttp_5"] {
+        for label in [
+            "firefox_151",
+            "firefox_android_135",
+            "safari_26.4",
+            "safari_ios_26.2",
+            "okhttp_5",
+        ] {
             assert_eq!(
                 HandshakeCookiePolicy::for_browser(Some(parse(label))),
                 HandshakeCookiePolicy::AnyStatus,
                 "{label}"
             );
         }
-        assert_eq!(HandshakeCookiePolicy::for_browser(None), HandshakeCookiePolicy::AnyStatus);
+        assert_eq!(
+            HandshakeCookiePolicy::for_browser(None),
+            HandshakeCookiePolicy::AnyStatus
+        );
 
         let chromium = HandshakeCookiePolicy::Chromium;
-        assert!([101, 401, 407].iter().all(|&status| chromium.keeps_cookies_from(status)));
-        assert!([200, 302, 403, 404, 500].iter().all(|&status| !chromium.keeps_cookies_from(status)));
+        assert!(
+            [101, 401, 407]
+                .iter()
+                .all(|&status| chromium.keeps_cookies_from(status))
+        );
+        assert!(
+            [200, 302, 403, 404, 500]
+                .iter()
+                .all(|&status| !chromium.keeps_cookies_from(status))
+        );
         assert!(HandshakeCookiePolicy::AnyStatus.keeps_cookies_from(403));
     }
 
@@ -1169,6 +1255,7 @@ mod tests {
             session_id: "test-session".to_string(),
             ephemeral: true,
             disable_default_headers: false,
+            cookie_policy: CookiePolicy::Default,
             insecure: false,
             trust_store: TrustStoreMode::Combined,
             transport_id: None,
@@ -1211,15 +1298,19 @@ mod tests {
             vec!["127.0.0.1:0".parse().unwrap()],
         )];
         client_for_request(&pinned).expect("pinned client");
-        assert!(!EPHEMERAL_MANAGER
-            .cache
-            .contains_key(&SessionConfig::from_request(&pinned)));
+        assert!(
+            !EPHEMERAL_MANAGER
+                .cache
+                .contains_key(&SessionConfig::from_request(&pinned))
+        );
 
         let unpinned = base_request_options();
         client_for_request(&unpinned).expect("unpinned client");
-        assert!(EPHEMERAL_MANAGER
-            .cache
-            .contains_key(&SessionConfig::from_request(&unpinned)));
+        assert!(
+            EPHEMERAL_MANAGER
+                .cache
+                .contains_key(&SessionConfig::from_request(&unpinned))
+        );
     }
 
     #[test]

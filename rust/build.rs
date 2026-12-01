@@ -194,12 +194,14 @@ fn generate_rust_profiles(profiles: &[String], operating_systems: &[String]) -> 
 
     rust_content.push_str("];\n");
 
-    rust_content.push_str("\npub const OPERATING_SYSTEMS: &[&str] = &[\n");
-
-    for os in operating_systems {
-        rust_content.push_str(&format!("    \"{}\",\n", os));
-    }
-
+    rust_content.push_str("\npub const OPERATING_SYSTEMS: &[&str] = &[");
+    rust_content.push_str(
+        &operating_systems
+            .iter()
+            .map(|os| format!("{os:?}"))
+            .collect::<Vec<_>>()
+            .join(", "),
+    );
     rust_content.push_str("];\n");
 
     rust_content

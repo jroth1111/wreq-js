@@ -12,7 +12,7 @@ use wreq::{
         StreamDependency, StreamId,
     },
     tls::{
-        AlpnProtocol, AlpsProtocol, ExtensionType, TlsOptions, TlsVersion,
+        AlpnProtocol, AlpsProtocol, ExtensionType, SslSignatureAlgorithm, TlsOptions, TlsVersion,
         compress::CertificateCompressor,
     },
 };
@@ -64,6 +64,8 @@ struct CustomTlsOptions {
     #[serde(default)]
     grease_enabled: Option<bool>,
     #[serde(default)]
+    grease_sigalgs_enabled: Option<bool>,
+    #[serde(default)]
     enable_ocsp_stapling: Option<bool>,
     #[serde(default)]
     enable_signed_cert_timestamps: Option<bool>,
@@ -83,6 +85,10 @@ struct CustomTlsOptions {
     cipher_list: Option<String>,
     #[serde(default)]
     sigalgs_list: Option<String>,
+    #[serde(default)]
+    verify_algorithm_prefs: Option<Vec<u16>>,
+    #[serde(default)]
+    requested_trust_anchors: Option<String>,
     #[serde(default)]
     certificate_compression_algorithms: Option<Vec<String>>,
     #[serde(default)]
@@ -386,6 +392,20 @@ fn build_orig_header_map(orig_headers: Vec<String>) -> Result<OrigHeaderMap> {
     Ok(map)
 }
 
+fn hex_decode(value: &str) -> Result<Vec<u8>> {
+    let value = value.strip_prefix("0x").unwrap_or(value);
+    if value.len() % 2 != 0 || !value.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        bail!("requestedTrustAnchors must be an even-length hex string");
+    }
+    (0..value.len())
+        .step_by(2)
+        .map(|index| {
+            u8::from_str_radix(&value[index..index + 2], 16)
+                .context("invalid requestedTrustAnchors hex")
+        })
+        .collect()
+}
+
 fn build_tls_options(options: CustomTlsOptions) -> Result<TlsOptions> {
     let mut builder = TlsOptions::builder();
 
@@ -431,6 +451,9 @@ fn build_tls_options(options: CustomTlsOptions) -> Result<TlsOptions> {
     if let Some(value) = options.grease_enabled {
         builder = builder.grease_enabled(Some(value));
     }
+    if let Some(value) = options.grease_sigalgs_enabled {
+        builder = builder.grease_sigalgs_enabled(Some(value));
+    }
     if let Some(value) = options.enable_ocsp_stapling {
         builder = builder.enable_ocsp_stapling(value);
     }
@@ -460,6 +483,18 @@ fn build_tls_options(options: CustomTlsOptions) -> Result<TlsOptions> {
     }
     if let Some(value) = options.sigalgs_list {
         builder = builder.sigalgs_list(value);
+    }
+    if let Some(value) = options.verify_algorithm_prefs {
+        builder = builder.verify_algorithm_prefs(
+            value
+                .into_iter()
+                .map(SslSignatureAlgorithm::from)
+                .collect::<Vec<_>>(),
+        );
+    }
+    if let Some(value) = options.requested_trust_anchors {
+        let bytes = hex_decode(&value)?;
+        builder = builder.requested_trust_anchors(bytes);
     }
     if let Some(value) = options.certificate_compression_algorithms {
         builder = builder.certificate_compressors(
