@@ -1,0 +1,2832 @@
+{
+  "schemaVersion": 1,
+  "description": "wreq-js Chrome 158 regression baseline. This is a drift detector, not a claim that every surface already equals real Chrome; scripts/differential/run.ts performs the real-Chrome differential comparison.",
+  "scenarios": {
+    "h2-navigation": {
+      "actorOk": true,
+      "tlsFixedSha256": ["54e259a5991fb868351fdf857e682af4aedd9f2ff86dc894a50201458ea43c96"],
+      "tlsAlpn": ["h2"],
+      "tlsVersions": ["TLSv1.3"],
+      "tlsRecordTypes": [[[22, 769], [20, 771]]],
+      "h2Frames": [
+        [
+          {
+            "typeName": "SETTINGS",
+            "flags": 1,
+            "streamId": 0,
+            "length": 0,
+            "payloadHex": ""
+          },
+          {
+            "typeName": "SETTINGS",
+            "flags": 0,
+            "streamId": 0,
+            "length": 24,
+            "payloadHex": "000100010000000200000000000400600000000600040000"
+          },
+          {
+            "typeName": "WINDOW_UPDATE",
+            "flags": 0,
+            "streamId": 0,
+            "length": 4,
+            "payloadHex": "00ef0001"
+          },
+          {
+            "typeName": "HEADERS",
+            "flags": 37,
+            "streamId": 1,
+            "length": 494,
+            "payloadHex": "80000000ff82418ff1617b2f41c83a273a1371a6de759f8704986291a6c37962a1f7ff08341609c4b543ee6986931ea5900f40874148b1275ad1ffb8fe6f4f61e935b4ff3f7de0fe42dbdfcfd29fce93a57858bb60ea93f9fbef07f226bf9fa53f9c473cd4154bd3d87a4bfcfdf783f90b6f7f3f408b4148b1275ad1ad49e33505023f30408d4148b1275ad1ad5d034ca7b29f07226d61634f53224092b6b9ac1c8558d520a4b6c2ad617b5a54251f01317ad9d07f66a281b0dae053fad0321aa49d13fda992a49685340c8a6adca7e28104416e277fb521aeba0bc8b1e632586d975765c53facd8f7e8cff4a506ea5531149d4ffda97a7b0f49580b6f2e05c0b814dc394761986d975765cf53ec497ca589d34d1f43aeba0c41a4c7a98f33a69a3fdf9a68fa1d75d0620d263d4c79a68fbed00177fe8d48e62b1d3cd1f46a4731581f734bf46a473158f058ebfa352398ac0ebaa6faf963e7efb4005defa1d75d0620d263d4c20d35459162f924e3aa62fdf782367efb4005dd408a4148b4a549275906497f83a8f517408a4148b4a549275a93c85f86a87dcd30d25f408a4148b4a549275ad416cf023f31408a4148b4a549275a42a13f8690e4b692d49f50929bd9abfa5242cb40d25fa523b3e94f684c9f518b2d4b70ddf45abefb4005df4086aec31ec327d785b6007d286f",
+            "priority": {
+              "exclusive": true,
+              "dependency": 0,
+              "weight": 256
+            }
+          }
+        ]
+      ],
+      "h2InitialProof": {
+        "prefaceHex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a",
+        "prefaceValid": true,
+        "frames": [
+          {
+            "type": 4,
+            "typeName": "SETTINGS",
+            "flags": 0,
+            "streamId": 0,
+            "length": 24,
+            "payloadHex": "000100010000000200000000000400600000000600040000",
+            "settings": [
+              {
+                "id": 1,
+                "value": 65536
+              },
+              {
+                "id": 2,
+                "value": 0
+              },
+              {
+                "id": 4,
+                "value": 6291456
+              },
+              {
+                "id": 6,
+                "value": 262144
+              }
+            ]
+          },
+          {
+            "type": 8,
+            "typeName": "WINDOW_UPDATE",
+            "flags": 0,
+            "streamId": 0,
+            "length": 4,
+            "payloadHex": "00ef0001",
+            "windowIncrement": 15663105
+          },
+          {
+            "type": 1,
+            "typeName": "HEADERS",
+            "flags": 37,
+            "streamId": 1,
+            "length": 494,
+            "payloadHex": "80000000ff82418ff1617b2f41c83a273a1371a6de759f8704986291a6c37962a1f7ff08341609c4b543ee6986931ea5900f40874148b1275ad1ffb8fe6f4f61e935b4ff3f7de0fe42dbdfcfd29fce93a57858bb60ea93f9fbef07f226bf9fa53f9c473cd4154bd3d87a4bfcfdf783f90b6f7f3f408b4148b1275ad1ad49e33505023f30408d4148b1275ad1ad5d034ca7b29f07226d61634f53224092b6b9ac1c8558d520a4b6c2ad617b5a54251f01317ad9d07f66a281b0dae053fad0321aa49d13fda992a49685340c8a6adca7e28104416e277fb521aeba0bc8b1e632586d975765c53facd8f7e8cff4a506ea5531149d4ffda97a7b0f49580b6f2e05c0b814dc394761986d975765cf53ec497ca589d34d1f43aeba0c41a4c7a98f33a69a3fdf9a68fa1d75d0620d263d4c79a68fbed00177fe8d48e62b1d3cd1f46a4731581f734bf46a473158f058ebfa352398ac0ebaa6faf963e7efb4005defa1d75d0620d263d4c20d35459162f924e3aa62fdf782367efb4005dd408a4148b4a549275906497f83a8f517408a4148b4a549275a93c85f86a87dcd30d25f408a4148b4a549275ad416cf023f31408a4148b4a549275a42a13f8690e4b692d49f50929bd9abfa5242cb40d25fa523b3e94f684c9f518b2d4b70ddf45abefb4005df4086aec31ec327d785b6007d286f",
+            "priority": {
+              "exclusive": true,
+              "dependency": 0,
+              "weight": 256
+            },
+            "decodedHpack": [
+              {
+                "representation": "indexed",
+                "index": 2,
+                "reference": "static"
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 1,
+                "reference": "static",
+                "valueRawHex": "f1617b2f41c83a273a1371a6de759f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "indexed",
+                "index": 7,
+                "reference": "static"
+              },
+              {
+                "representation": "literal-without-indexing",
+                "index": 4,
+                "reference": "static",
+                "valueRawHex": "6291a6c37962a1f7ff08341609c4b543ee6986931ea5900f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b1275ad1ff",
+                "nameHuffman": true,
+                "valueRawHex": "fe6f4f61e935b4ff3f7de0fe42dbdfcfd29fce93a57858bb60ea93f9fbef07f226bf9fa53f9c473cd4154bd3d87a4bfcfdf783f90b6f7f3f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b1275ad1ad49e33505",
+                "nameHuffman": true,
+                "valueRawHex": "3f30",
+                "valueHuffman": false
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b1275ad1ad5d034ca7b29f",
+                "nameHuffman": true,
+                "valueRawHex": "226d61634f5322",
+                "valueHuffman": false
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "b6b9ac1c8558d520a4b6c2ad617b5a54251f",
+                "nameHuffman": true,
+                "valueRawHex": "31",
+                "valueHuffman": false
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 58,
+                "reference": "static",
+                "valueRawHex": "d07f66a281b0dae053fad0321aa49d13fda992a49685340c8a6adca7e28104416e277fb521aeba0bc8b1e632586d975765c53facd8f7e8cff4a506ea5531149d4ffda97a7b0f49580b6f2e05c0b814dc394761986d975765cf",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 19,
+                "reference": "static",
+                "valueRawHex": "497ca589d34d1f43aeba0c41a4c7a98f33a69a3fdf9a68fa1d75d0620d263d4c79a68fbed00177fe8d48e62b1d3cd1f46a4731581f734bf46a473158f058ebfa352398ac0ebaa6faf963e7efb4005defa1d75d0620d263d4c20d35459162f924e3aa62fdf782367efb4005dd",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b4a549275906497f",
+                "nameHuffman": true,
+                "valueRawHex": "a8f517",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b4a549275a93c85f",
+                "nameHuffman": true,
+                "valueRawHex": "a87dcd30d25f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b4a549275ad416cf",
+                "nameHuffman": true,
+                "valueRawHex": "3f31",
+                "valueHuffman": false
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b4a549275a42a13f",
+                "nameHuffman": true,
+                "valueRawHex": "90e4b692d49f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 16,
+                "reference": "static",
+                "valueRawHex": "9bd9abfa5242cb40d25fa523b3e94f684c9f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 17,
+                "reference": "static",
+                "valueRawHex": "2d4b70ddf45abefb4005df",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "aec31ec327d7",
+                "nameHuffman": true,
+                "valueRawHex": "b6007d286f",
+                "valueHuffman": true
+              }
+            ]
+          }
+        ],
+        "firstHeadersStreamId": 1,
+        "firstHeadersPayloadHex": "80000000ff82418ff1617b2f41c83a273a1371a6de759f8704986291a6c37962a1f7ff08341609c4b543ee6986931ea5900f40874148b1275ad1ffb8fe6f4f61e935b4ff3f7de0fe42dbdfcfd29fce93a57858bb60ea93f9fbef07f226bf9fa53f9c473cd4154bd3d87a4bfcfdf783f90b6f7f3f408b4148b1275ad1ad49e33505023f30408d4148b1275ad1ad5d034ca7b29f07226d61634f53224092b6b9ac1c8558d520a4b6c2ad617b5a54251f01317ad9d07f66a281b0dae053fad0321aa49d13fda992a49685340c8a6adca7e28104416e277fb521aeba0bc8b1e632586d975765c53facd8f7e8cff4a506ea5531149d4ffda97a7b0f49580b6f2e05c0b814dc394761986d975765cf53ec497ca589d34d1f43aeba0c41a4c7a98f33a69a3fdf9a68fa1d75d0620d263d4c79a68fbed00177fe8d48e62b1d3cd1f46a4731581f734bf46a473158f058ebfa352398ac0ebaa6faf963e7efb4005defa1d75d0620d263d4c20d35459162f924e3aa62fdf782367efb4005dd408a4148b4a549275906497f83a8f517408a4148b4a549275a93c85f86a87dcd30d25f408a4148b4a549275ad416cf023f31408a4148b4a549275a42a13f8690e4b692d49f50929bd9abfa5242cb40d25fa523b3e94f684c9f518b2d4b70ddf45abefb4005df4086aec31ec327d785b6007d286f",
+        "unexpectedPreHeadersFrames": []
+      },
+      "requests": [
+        {
+          "protocol": "h2",
+          "method": "GET",
+          "target": "/matrix/nav?case=h2-navigation-s0",
+          "headers": [
+            [":method", "GET"],
+            [":authority", "wreq.localhost:45873"],
+            [":scheme", "https"],
+            [":path", "/matrix/nav?case=h2-navigation-s0"],
+            ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""],
+            ["sec-ch-ua-mobile", "?0"],
+            ["sec-ch-ua-platform", "\"macOS\""],
+            ["upgrade-insecure-requests", "1"],
+            [
+              "user-agent",
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            ],
+            [
+              "accept",
+              "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+            ],
+            ["sec-fetch-site", "none"],
+            ["sec-fetch-mode", "navigate"],
+            ["sec-fetch-user", "?1"],
+            ["sec-fetch-dest", "document"],
+            ["accept-encoding", "gzip, deflate, br, zstd"],
+            ["accept-language", "en-US,en;q=0.9"],
+            ["priority", "u=0, i"]
+          ],
+          "bodyLength": 0,
+          "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "websocketUpgradeHeaders": [],
+      "websocketFrames": []
+    },
+    "h2-query-encoding": {
+      "actorOk": true,
+      "tlsFixedSha256": ["54e259a5991fb868351fdf857e682af4aedd9f2ff86dc894a50201458ea43c96"],
+      "tlsAlpn": ["h2"],
+      "tlsVersions": ["TLSv1.3"],
+      "tlsRecordTypes": [[[22, 769], [20, 771]]],
+      "h2Frames": [
+        [
+          {
+            "typeName": "SETTINGS",
+            "flags": 1,
+            "streamId": 0,
+            "length": 0,
+            "payloadHex": ""
+          },
+          {
+            "typeName": "SETTINGS",
+            "flags": 0,
+            "streamId": 0,
+            "length": 24,
+            "payloadHex": "000100010000000200000000000400600000000600040000"
+          },
+          {
+            "typeName": "WINDOW_UPDATE",
+            "flags": 0,
+            "streamId": 0,
+            "length": 4,
+            "payloadHex": "00ef0001"
+          },
+          {
+            "typeName": "HEADERS",
+            "flags": 37,
+            "streamId": 1,
+            "length": 498,
+            "payloadHex": "80000000ff82418ff1617b2f41c83a273a1371a6de759f87049c6291a6c37962b1cc5ff08341609c4b76b4b67a58b510f21aa996403f40874148b1275ad1ffb8fe6f4f61e935b4ff3f7de0fe42dbdfcfd29fce93a57858bb60ea93f9fbef07f226bf9fa53f9c473cd4154bd3d87a4bfcfdf783f90b6f7f3f408b4148b1275ad1ad49e33505023f30408d4148b1275ad1ad5d034ca7b29f07226d61634f53224092b6b9ac1c8558d520a4b6c2ad617b5a54251f01317ad9d07f66a281b0dae053fad0321aa49d13fda992a49685340c8a6adca7e28104416e277fb521aeba0bc8b1e632586d975765c53facd8f7e8cff4a506ea5531149d4ffda97a7b0f49580b6f2e05c0b814dc394761986d975765cf53ec497ca589d34d1f43aeba0c41a4c7a98f33a69a3fdf9a68fa1d75d0620d263d4c79a68fbed00177fe8d48e62b1d3cd1f46a4731581f734bf46a473158f058ebfa352398ac0ebaa6faf963e7efb4005defa1d75d0620d263d4c20d35459162f924e3aa62fdf782367efb4005dd408a4148b4a549275906497f83a8f517408a4148b4a549275a93c85f86a87dcd30d25f408a4148b4a549275ad416cf023f31408a4148b4a549275a42a13f8690e4b692d49f50929bd9abfa5242cb40d25fa523b3e94f684c9f518b2d4b70ddf45abefb4005df4086aec31ec327d785b6007d286f",
+            "priority": {
+              "exclusive": true,
+              "dependency": 0,
+              "weight": 256
+            }
+          },
+          {
+            "typeName": "HEADERS",
+            "flags": 37,
+            "streamId": 3,
+            "length": 223,
+            "payloadHex": "80000000db82cb8704f06291a6c3796252a493ff86911ffbffe401f894d424b67fee8321311a4ffe40cfc1e4920fffdffeffcfff3ffeffff0f841aa9a82c0a89df8456321609cb45075440f07b2893e2da8c43c85815c0255fbcabecfc50981566f7c4c98156707c10682c13896ed696cf4b16a21e435532c807c8c6538b1d75d0620d263d4c7441eacbca7f068840e92ac7b0d31aaf7f068321ec477f05842d35a7d773b09d29ad171863c585ecbd0720e89ce84dc69b79d658a469b0de58ac7317fc20d0582712ddad2d9e962d443c86aa65900fc5c47f0485b600fd286f",
+            "priority": {
+              "exclusive": true,
+              "dependency": 0,
+              "weight": 220
+            }
+          }
+        ]
+      ],
+      "h2InitialProof": {
+        "prefaceHex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a",
+        "prefaceValid": true,
+        "frames": [
+          {
+            "type": 4,
+            "typeName": "SETTINGS",
+            "flags": 0,
+            "streamId": 0,
+            "length": 24,
+            "payloadHex": "000100010000000200000000000400600000000600040000",
+            "settings": [
+              {
+                "id": 1,
+                "value": 65536
+              },
+              {
+                "id": 2,
+                "value": 0
+              },
+              {
+                "id": 4,
+                "value": 6291456
+              },
+              {
+                "id": 6,
+                "value": 262144
+              }
+            ]
+          },
+          {
+            "type": 8,
+            "typeName": "WINDOW_UPDATE",
+            "flags": 0,
+            "streamId": 0,
+            "length": 4,
+            "payloadHex": "00ef0001",
+            "windowIncrement": 15663105
+          },
+          {
+            "type": 1,
+            "typeName": "HEADERS",
+            "flags": 37,
+            "streamId": 1,
+            "length": 498,
+            "payloadHex": "80000000ff82418ff1617b2f41c83a273a1371a6de759f87049c6291a6c37962b1cc5ff08341609c4b76b4b67a58b510f21aa996403f40874148b1275ad1ffb8fe6f4f61e935b4ff3f7de0fe42dbdfcfd29fce93a57858bb60ea93f9fbef07f226bf9fa53f9c473cd4154bd3d87a4bfcfdf783f90b6f7f3f408b4148b1275ad1ad49e33505023f30408d4148b1275ad1ad5d034ca7b29f07226d61634f53224092b6b9ac1c8558d520a4b6c2ad617b5a54251f01317ad9d07f66a281b0dae053fad0321aa49d13fda992a49685340c8a6adca7e28104416e277fb521aeba0bc8b1e632586d975765c53facd8f7e8cff4a506ea5531149d4ffda97a7b0f49580b6f2e05c0b814dc394761986d975765cf53ec497ca589d34d1f43aeba0c41a4c7a98f33a69a3fdf9a68fa1d75d0620d263d4c79a68fbed00177fe8d48e62b1d3cd1f46a4731581f734bf46a473158f058ebfa352398ac0ebaa6faf963e7efb4005defa1d75d0620d263d4c20d35459162f924e3aa62fdf782367efb4005dd408a4148b4a549275906497f83a8f517408a4148b4a549275a93c85f86a87dcd30d25f408a4148b4a549275ad416cf023f31408a4148b4a549275a42a13f8690e4b692d49f50929bd9abfa5242cb40d25fa523b3e94f684c9f518b2d4b70ddf45abefb4005df4086aec31ec327d785b6007d286f",
+            "priority": {
+              "exclusive": true,
+              "dependency": 0,
+              "weight": 256
+            },
+            "decodedHpack": [
+              {
+                "representation": "indexed",
+                "index": 2,
+                "reference": "static"
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 1,
+                "reference": "static",
+                "valueRawHex": "f1617b2f41c83a273a1371a6de759f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "indexed",
+                "index": 7,
+                "reference": "static"
+              },
+              {
+                "representation": "literal-without-indexing",
+                "index": 4,
+                "reference": "static",
+                "valueRawHex": "6291a6c37962b1cc5ff08341609c4b76b4b67a58b510f21aa996403f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b1275ad1ff",
+                "nameHuffman": true,
+                "valueRawHex": "fe6f4f61e935b4ff3f7de0fe42dbdfcfd29fce93a57858bb60ea93f9fbef07f226bf9fa53f9c473cd4154bd3d87a4bfcfdf783f90b6f7f3f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b1275ad1ad49e33505",
+                "nameHuffman": true,
+                "valueRawHex": "3f30",
+                "valueHuffman": false
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b1275ad1ad5d034ca7b29f",
+                "nameHuffman": true,
+                "valueRawHex": "226d61634f5322",
+                "valueHuffman": false
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "b6b9ac1c8558d520a4b6c2ad617b5a54251f",
+                "nameHuffman": true,
+                "valueRawHex": "31",
+                "valueHuffman": false
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 58,
+                "reference": "static",
+                "valueRawHex": "d07f66a281b0dae053fad0321aa49d13fda992a49685340c8a6adca7e28104416e277fb521aeba0bc8b1e632586d975765c53facd8f7e8cff4a506ea5531149d4ffda97a7b0f49580b6f2e05c0b814dc394761986d975765cf",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 19,
+                "reference": "static",
+                "valueRawHex": "497ca589d34d1f43aeba0c41a4c7a98f33a69a3fdf9a68fa1d75d0620d263d4c79a68fbed00177fe8d48e62b1d3cd1f46a4731581f734bf46a473158f058ebfa352398ac0ebaa6faf963e7efb4005defa1d75d0620d263d4c20d35459162f924e3aa62fdf782367efb4005dd",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b4a549275906497f",
+                "nameHuffman": true,
+                "valueRawHex": "a8f517",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b4a549275a93c85f",
+                "nameHuffman": true,
+                "valueRawHex": "a87dcd30d25f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b4a549275ad416cf",
+                "nameHuffman": true,
+                "valueRawHex": "3f31",
+                "valueHuffman": false
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b4a549275a42a13f",
+                "nameHuffman": true,
+                "valueRawHex": "90e4b692d49f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 16,
+                "reference": "static",
+                "valueRawHex": "9bd9abfa5242cb40d25fa523b3e94f684c9f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 17,
+                "reference": "static",
+                "valueRawHex": "2d4b70ddf45abefb4005df",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "aec31ec327d7",
+                "nameHuffman": true,
+                "valueRawHex": "b6007d286f",
+                "valueHuffman": true
+              }
+            ]
+          }
+        ],
+        "firstHeadersStreamId": 1,
+        "firstHeadersPayloadHex": "80000000ff82418ff1617b2f41c83a273a1371a6de759f87049c6291a6c37962b1cc5ff08341609c4b76b4b67a58b510f21aa996403f40874148b1275ad1ffb8fe6f4f61e935b4ff3f7de0fe42dbdfcfd29fce93a57858bb60ea93f9fbef07f226bf9fa53f9c473cd4154bd3d87a4bfcfdf783f90b6f7f3f408b4148b1275ad1ad49e33505023f30408d4148b1275ad1ad5d034ca7b29f07226d61634f53224092b6b9ac1c8558d520a4b6c2ad617b5a54251f01317ad9d07f66a281b0dae053fad0321aa49d13fda992a49685340c8a6adca7e28104416e277fb521aeba0bc8b1e632586d975765c53facd8f7e8cff4a506ea5531149d4ffda97a7b0f49580b6f2e05c0b814dc394761986d975765cf53ec497ca589d34d1f43aeba0c41a4c7a98f33a69a3fdf9a68fa1d75d0620d263d4c79a68fbed00177fe8d48e62b1d3cd1f46a4731581f734bf46a473158f058ebfa352398ac0ebaa6faf963e7efb4005defa1d75d0620d263d4c20d35459162f924e3aa62fdf782367efb4005dd408a4148b4a549275906497f83a8f517408a4148b4a549275a93c85f86a87dcd30d25f408a4148b4a549275ad416cf023f31408a4148b4a549275a42a13f8690e4b692d49f50929bd9abfa5242cb40d25fa523b3e94f684c9f518b2d4b70ddf45abefb4005df4086aec31ec327d785b6007d286f",
+        "unexpectedPreHeadersFrames": []
+      },
+      "requests": [
+        {
+          "protocol": "h2",
+          "method": "GET",
+          "target": "/matrix/page?case=h2-query-encoding-s0",
+          "headers": [
+            [":method", "GET"],
+            [":authority", "wreq.localhost:45873"],
+            [":scheme", "https"],
+            [":path", "/matrix/page?case=h2-query-encoding-s0"],
+            ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""],
+            ["sec-ch-ua-mobile", "?0"],
+            ["sec-ch-ua-platform", "\"macOS\""],
+            ["upgrade-insecure-requests", "1"],
+            [
+              "user-agent",
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            ],
+            [
+              "accept",
+              "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+            ],
+            ["sec-fetch-site", "none"],
+            ["sec-fetch-mode", "navigate"],
+            ["sec-fetch-user", "?1"],
+            ["sec-fetch-dest", "document"],
+            ["accept-encoding", "gzip, deflate, br, zstd"],
+            ["accept-language", "en-US,en;q=0.9"],
+            ["priority", "u=0, i"]
+          ],
+          "bodyLength": 0,
+          "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "protocol": "h2",
+          "method": "GET",
+          "target": "/matrix/fetch?ids[]=1&filter[list_id]=3&odd={}|^`\\&single=%27&space=hello%20world&unicode=%E2%9C%93&lt=%3C&gt=%3E&case=h2-query-encoding-s0",
+          "headers": [
+            [":method", "GET"],
+            [":authority", "wreq.localhost:45873"],
+            [":scheme", "https"],
+            [
+              ":path",
+              "/matrix/fetch?ids[]=1&filter[list_id]=3&odd={}|^`\\&single=%27&space=hello%20world&unicode=%E2%9C%93&lt=%3C&gt=%3E&case=h2-query-encoding-s0"
+            ],
+            ["sec-ch-ua-platform", "\"macOS\""],
+            [
+              "user-agent",
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            ],
+            ["accept", "application/json"],
+            ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""],
+            ["sec-ch-ua-mobile", "?0"],
+            ["sec-fetch-site", "same-origin"],
+            ["sec-fetch-mode", "cors"],
+            ["sec-fetch-dest", "empty"],
+            ["referer", "https://wreq.localhost:45873/matrix/page?case=h2-query-encoding-s0"],
+            ["accept-encoding", "gzip, deflate, br, zstd"],
+            ["accept-language", "en-US,en;q=0.9"],
+            ["priority", "u=1, i"]
+          ],
+          "bodyLength": 0,
+          "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "websocketUpgradeHeaders": [],
+      "websocketFrames": []
+    },
+    "h2-fetch-post": {
+      "actorOk": true,
+      "tlsFixedSha256": ["54e259a5991fb868351fdf857e682af4aedd9f2ff86dc894a50201458ea43c96"],
+      "tlsAlpn": ["h2"],
+      "tlsVersions": ["TLSv1.3"],
+      "tlsRecordTypes": [[[22, 769], [20, 771]]],
+      "h2Frames": [
+        [
+          {
+            "typeName": "SETTINGS",
+            "flags": 1,
+            "streamId": 0,
+            "length": 0,
+            "payloadHex": ""
+          },
+          {
+            "typeName": "SETTINGS",
+            "flags": 0,
+            "streamId": 0,
+            "length": 24,
+            "payloadHex": "000100010000000200000000000400600000000600040000"
+          },
+          {
+            "typeName": "WINDOW_UPDATE",
+            "flags": 0,
+            "streamId": 0,
+            "length": 4,
+            "payloadHex": "00ef0001"
+          },
+          {
+            "typeName": "HEADERS",
+            "flags": 37,
+            "streamId": 1,
+            "length": 494,
+            "payloadHex": "80000000ff82418ff1617b2f41c83a273a1371a6de759f8704986291a6c37962b1cc5ff08341609c4b4a549275ab3a12b20140874148b1275ad1ffb8fe6f4f61e935b4ff3f7de0fe42dbdfcfd29fce93a57858bb60ea93f9fbef07f226bf9fa53f9c473cd4154bd3d87a4bfcfdf783f90b6f7f3f408b4148b1275ad1ad49e33505023f30408d4148b1275ad1ad5d034ca7b29f07226d61634f53224092b6b9ac1c8558d520a4b6c2ad617b5a54251f01317ad9d07f66a281b0dae053fad0321aa49d13fda992a49685340c8a6adca7e28104416e277fb521aeba0bc8b1e632586d975765c53facd8f7e8cff4a506ea5531149d4ffda97a7b0f49580b6f2e05c0b814dc394761986d975765cf53ec497ca589d34d1f43aeba0c41a4c7a98f33a69a3fdf9a68fa1d75d0620d263d4c79a68fbed00177fe8d48e62b1d3cd1f46a4731581f734bf46a473158f058ebfa352398ac0ebaa6faf963e7efb4005defa1d75d0620d263d4c20d35459162f924e3aa62fdf782367efb4005dd408a4148b4a549275906497f83a8f517408a4148b4a549275a93c85f86a87dcd30d25f408a4148b4a549275ad416cf023f31408a4148b4a549275a42a13f8690e4b692d49f50929bd9abfa5242cb40d25fa523b3e94f684c9f518b2d4b70ddf45abefb4005df4086aec31ec327d785b6007d286f",
+            "priority": {
+              "exclusive": true,
+              "dependency": 0,
+              "weight": 256
+            }
+          },
+          {
+            "typeName": "HEADERS",
+            "flags": 36,
+            "streamId": 3,
+            "length": 171,
+            "payloadHex": "80000000db83cb8704996291a6c3796252a493ff841a0b04e25a52a493ad59d095900f5c023135c9c7cb5f8b1d75d0620d263d4c7441eacb53032a2f2a40853d8698d57f959d29ad171863c585ecbd0720e89ce84dc69b79d67f7f098840e92ac7b0d31aaf7f098321ec477f08842d35a7d773ad9d29ad171863c585ecbd0720e89ce84dc69b79d658a469b0de58ac7317fc20d0582712d295249d6ace84ac807fc8c77f0785b600fd286f",
+            "priority": {
+              "exclusive": true,
+              "dependency": 0,
+              "weight": 220
+            }
+          },
+          {
+            "typeName": "DATA",
+            "flags": 1,
+            "streamId": 3,
+            "length": 15,
+            "payloadHex": "7b22616c706861223a226f6e65227d"
+          }
+        ]
+      ],
+      "h2InitialProof": {
+        "prefaceHex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a",
+        "prefaceValid": true,
+        "frames": [
+          {
+            "type": 4,
+            "typeName": "SETTINGS",
+            "flags": 0,
+            "streamId": 0,
+            "length": 24,
+            "payloadHex": "000100010000000200000000000400600000000600040000",
+            "settings": [
+              {
+                "id": 1,
+                "value": 65536
+              },
+              {
+                "id": 2,
+                "value": 0
+              },
+              {
+                "id": 4,
+                "value": 6291456
+              },
+              {
+                "id": 6,
+                "value": 262144
+              }
+            ]
+          },
+          {
+            "type": 8,
+            "typeName": "WINDOW_UPDATE",
+            "flags": 0,
+            "streamId": 0,
+            "length": 4,
+            "payloadHex": "00ef0001",
+            "windowIncrement": 15663105
+          },
+          {
+            "type": 1,
+            "typeName": "HEADERS",
+            "flags": 37,
+            "streamId": 1,
+            "length": 494,
+            "payloadHex": "80000000ff82418ff1617b2f41c83a273a1371a6de759f8704986291a6c37962b1cc5ff08341609c4b4a549275ab3a12b20140874148b1275ad1ffb8fe6f4f61e935b4ff3f7de0fe42dbdfcfd29fce93a57858bb60ea93f9fbef07f226bf9fa53f9c473cd4154bd3d87a4bfcfdf783f90b6f7f3f408b4148b1275ad1ad49e33505023f30408d4148b1275ad1ad5d034ca7b29f07226d61634f53224092b6b9ac1c8558d520a4b6c2ad617b5a54251f01317ad9d07f66a281b0dae053fad0321aa49d13fda992a49685340c8a6adca7e28104416e277fb521aeba0bc8b1e632586d975765c53facd8f7e8cff4a506ea5531149d4ffda97a7b0f49580b6f2e05c0b814dc394761986d975765cf53ec497ca589d34d1f43aeba0c41a4c7a98f33a69a3fdf9a68fa1d75d0620d263d4c79a68fbed00177fe8d48e62b1d3cd1f46a4731581f734bf46a473158f058ebfa352398ac0ebaa6faf963e7efb4005defa1d75d0620d263d4c20d35459162f924e3aa62fdf782367efb4005dd408a4148b4a549275906497f83a8f517408a4148b4a549275a93c85f86a87dcd30d25f408a4148b4a549275ad416cf023f31408a4148b4a549275a42a13f8690e4b692d49f50929bd9abfa5242cb40d25fa523b3e94f684c9f518b2d4b70ddf45abefb4005df4086aec31ec327d785b6007d286f",
+            "priority": {
+              "exclusive": true,
+              "dependency": 0,
+              "weight": 256
+            },
+            "decodedHpack": [
+              {
+                "representation": "indexed",
+                "index": 2,
+                "reference": "static"
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 1,
+                "reference": "static",
+                "valueRawHex": "f1617b2f41c83a273a1371a6de759f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "indexed",
+                "index": 7,
+                "reference": "static"
+              },
+              {
+                "representation": "literal-without-indexing",
+                "index": 4,
+                "reference": "static",
+                "valueRawHex": "6291a6c37962b1cc5ff08341609c4b4a549275ab3a12b201",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b1275ad1ff",
+                "nameHuffman": true,
+                "valueRawHex": "fe6f4f61e935b4ff3f7de0fe42dbdfcfd29fce93a57858bb60ea93f9fbef07f226bf9fa53f9c473cd4154bd3d87a4bfcfdf783f90b6f7f3f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b1275ad1ad49e33505",
+                "nameHuffman": true,
+                "valueRawHex": "3f30",
+                "valueHuffman": false
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b1275ad1ad5d034ca7b29f",
+                "nameHuffman": true,
+                "valueRawHex": "226d61634f5322",
+                "valueHuffman": false
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "b6b9ac1c8558d520a4b6c2ad617b5a54251f",
+                "nameHuffman": true,
+                "valueRawHex": "31",
+                "valueHuffman": false
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 58,
+                "reference": "static",
+                "valueRawHex": "d07f66a281b0dae053fad0321aa49d13fda992a49685340c8a6adca7e28104416e277fb521aeba0bc8b1e632586d975765c53facd8f7e8cff4a506ea5531149d4ffda97a7b0f49580b6f2e05c0b814dc394761986d975765cf",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 19,
+                "reference": "static",
+                "valueRawHex": "497ca589d34d1f43aeba0c41a4c7a98f33a69a3fdf9a68fa1d75d0620d263d4c79a68fbed00177fe8d48e62b1d3cd1f46a4731581f734bf46a473158f058ebfa352398ac0ebaa6faf963e7efb4005defa1d75d0620d263d4c20d35459162f924e3aa62fdf782367efb4005dd",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b4a549275906497f",
+                "nameHuffman": true,
+                "valueRawHex": "a8f517",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b4a549275a93c85f",
+                "nameHuffman": true,
+                "valueRawHex": "a87dcd30d25f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b4a549275ad416cf",
+                "nameHuffman": true,
+                "valueRawHex": "3f31",
+                "valueHuffman": false
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b4a549275a42a13f",
+                "nameHuffman": true,
+                "valueRawHex": "90e4b692d49f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 16,
+                "reference": "static",
+                "valueRawHex": "9bd9abfa5242cb40d25fa523b3e94f684c9f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 17,
+                "reference": "static",
+                "valueRawHex": "2d4b70ddf45abefb4005df",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "aec31ec327d7",
+                "nameHuffman": true,
+                "valueRawHex": "b6007d286f",
+                "valueHuffman": true
+              }
+            ]
+          }
+        ],
+        "firstHeadersStreamId": 1,
+        "firstHeadersPayloadHex": "80000000ff82418ff1617b2f41c83a273a1371a6de759f8704986291a6c37962b1cc5ff08341609c4b4a549275ab3a12b20140874148b1275ad1ffb8fe6f4f61e935b4ff3f7de0fe42dbdfcfd29fce93a57858bb60ea93f9fbef07f226bf9fa53f9c473cd4154bd3d87a4bfcfdf783f90b6f7f3f408b4148b1275ad1ad49e33505023f30408d4148b1275ad1ad5d034ca7b29f07226d61634f53224092b6b9ac1c8558d520a4b6c2ad617b5a54251f01317ad9d07f66a281b0dae053fad0321aa49d13fda992a49685340c8a6adca7e28104416e277fb521aeba0bc8b1e632586d975765c53facd8f7e8cff4a506ea5531149d4ffda97a7b0f49580b6f2e05c0b814dc394761986d975765cf53ec497ca589d34d1f43aeba0c41a4c7a98f33a69a3fdf9a68fa1d75d0620d263d4c79a68fbed00177fe8d48e62b1d3cd1f46a4731581f734bf46a473158f058ebfa352398ac0ebaa6faf963e7efb4005defa1d75d0620d263d4c20d35459162f924e3aa62fdf782367efb4005dd408a4148b4a549275906497f83a8f517408a4148b4a549275a93c85f86a87dcd30d25f408a4148b4a549275ad416cf023f31408a4148b4a549275a42a13f8690e4b692d49f50929bd9abfa5242cb40d25fa523b3e94f684c9f518b2d4b70ddf45abefb4005df4086aec31ec327d785b6007d286f",
+        "unexpectedPreHeadersFrames": []
+      },
+      "requests": [
+        {
+          "protocol": "h2",
+          "method": "GET",
+          "target": "/matrix/page?case=h2-fetch-post-s0",
+          "headers": [
+            [":method", "GET"],
+            [":authority", "wreq.localhost:45873"],
+            [":scheme", "https"],
+            [":path", "/matrix/page?case=h2-fetch-post-s0"],
+            ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""],
+            ["sec-ch-ua-mobile", "?0"],
+            ["sec-ch-ua-platform", "\"macOS\""],
+            ["upgrade-insecure-requests", "1"],
+            [
+              "user-agent",
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            ],
+            [
+              "accept",
+              "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+            ],
+            ["sec-fetch-site", "none"],
+            ["sec-fetch-mode", "navigate"],
+            ["sec-fetch-user", "?1"],
+            ["sec-fetch-dest", "document"],
+            ["accept-encoding", "gzip, deflate, br, zstd"],
+            ["accept-language", "en-US,en;q=0.9"],
+            ["priority", "u=0, i"]
+          ],
+          "bodyLength": 0,
+          "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "protocol": "h2",
+          "method": "POST",
+          "target": "/matrix/fetch?case=h2-fetch-post-s0",
+          "headers": [
+            [":method", "POST"],
+            [":authority", "wreq.localhost:45873"],
+            [":scheme", "https"],
+            [":path", "/matrix/fetch?case=h2-fetch-post-s0"],
+            ["content-length", "15"],
+            ["sec-ch-ua-platform", "\"macOS\""],
+            [
+              "user-agent",
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            ],
+            ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""],
+            ["content-type", "application/json"],
+            ["sec-ch-ua-mobile", "?0"],
+            ["accept", "*/*"],
+            ["origin", "https://wreq.localhost:45873"],
+            ["sec-fetch-site", "same-origin"],
+            ["sec-fetch-mode", "cors"],
+            ["sec-fetch-dest", "empty"],
+            ["referer", "https://wreq.localhost:45873/matrix/page?case=h2-fetch-post-s0"],
+            ["accept-encoding", "gzip, deflate, br, zstd"],
+            ["accept-language", "en-US,en;q=0.9"],
+            ["priority", "u=1, i"]
+          ],
+          "bodyLength": 15,
+          "bodySha256": "75d0fa5a6478360704d2f909c6b12f17ea12e531f615b20188bf8dbafeec55b7"
+        }
+      ],
+      "websocketUpgradeHeaders": [],
+      "websocketFrames": []
+    },
+    "h2-form-post-navigation": {
+      "actorOk": true,
+      "tlsFixedSha256": ["54e259a5991fb868351fdf857e682af4aedd9f2ff86dc894a50201458ea43c96"],
+      "tlsAlpn": ["h2"],
+      "tlsVersions": ["TLSv1.3"],
+      "tlsRecordTypes": [[[22, 769], [20, 771]]],
+      "h2Frames": [
+        [
+          {
+            "typeName": "SETTINGS",
+            "flags": 1,
+            "streamId": 0,
+            "length": 0,
+            "payloadHex": ""
+          },
+          {
+            "typeName": "SETTINGS",
+            "flags": 0,
+            "streamId": 0,
+            "length": 24,
+            "payloadHex": "000100010000000200000000000400600000000600040000"
+          },
+          {
+            "typeName": "WINDOW_UPDATE",
+            "flags": 0,
+            "streamId": 0,
+            "length": 4,
+            "payloadHex": "00ef0001"
+          },
+          {
+            "typeName": "HEADERS",
+            "flags": 37,
+            "streamId": 1,
+            "length": 505,
+            "payloadHex": "80000000ff82418ff1617b2f41c83a273a1371a6de759f8704a36291a6c3796253d94ad58e62ff841a0b04e25a53d94ad59d095aa1f734c3498f52c80740874148b1275ad1ffb8fe6f4f61e935b4ff3f7de0fe42dbdfcfd29fce93a57858bb60ea93f9fbef07f226bf9fa53f9c473cd4154bd3d87a4bfcfdf783f90b6f7f3f408b4148b1275ad1ad49e33505023f30408d4148b1275ad1ad5d034ca7b29f07226d61634f53224092b6b9ac1c8558d520a4b6c2ad617b5a54251f01317ad9d07f66a281b0dae053fad0321aa49d13fda992a49685340c8a6adca7e28104416e277fb521aeba0bc8b1e632586d975765c53facd8f7e8cff4a506ea5531149d4ffda97a7b0f49580b6f2e05c0b814dc394761986d975765cf53ec497ca589d34d1f43aeba0c41a4c7a98f33a69a3fdf9a68fa1d75d0620d263d4c79a68fbed00177fe8d48e62b1d3cd1f46a4731581f734bf46a473158f058ebfa352398ac0ebaa6faf963e7efb4005defa1d75d0620d263d4c20d35459162f924e3aa62fdf782367efb4005dd408a4148b4a549275906497f83a8f517408a4148b4a549275a93c85f86a87dcd30d25f408a4148b4a549275ad416cf023f31408a4148b4a549275a42a13f8690e4b692d49f50929bd9abfa5242cb40d25fa523b3e94f684c9f518b2d4b70ddf45abefb4005df4086aec31ec327d785b6007d286f",
+            "priority": {
+              "exclusive": true,
+              "dependency": 0,
+              "weight": 256
+            }
+          },
+          {
+            "typeName": "HEADERS",
+            "flags": 36,
+            "streamId": 3,
+            "length": 194,
+            "payloadHex": "80000000ff83cb8704a46291a6c3796253d94ac8b63a4c9ff08341609c4b4a7b295ab3a12b543ee6986931ea59005c0231385887a47e561cc5801fcccbcac95f981d75d0620d263d4c795bc78f0b4a7b295adb282d443c8593c940853d8698d57f959d29ad171863c585ecbd0720e89ce84dc69b79d67fc97f098840e92ac7b0d31aafc8c7c673b79d29ad171863c585ecbd0720e89ce84dc69b79d658a469b0de5894f652b56398bfe10682c1389694f652b5674256a87dcd30d263d4b201c6c5c4",
+            "priority": {
+              "exclusive": true,
+              "dependency": 0,
+              "weight": 256
+            }
+          },
+          {
+            "typeName": "DATA",
+            "flags": 1,
+            "streamId": 3,
+            "length": 18,
+            "payloadHex": "616c7068613d6f6e6526626574613d74776f"
+          }
+        ]
+      ],
+      "h2InitialProof": {
+        "prefaceHex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a",
+        "prefaceValid": true,
+        "frames": [
+          {
+            "type": 4,
+            "typeName": "SETTINGS",
+            "flags": 0,
+            "streamId": 0,
+            "length": 24,
+            "payloadHex": "000100010000000200000000000400600000000600040000",
+            "settings": [
+              {
+                "id": 1,
+                "value": 65536
+              },
+              {
+                "id": 2,
+                "value": 0
+              },
+              {
+                "id": 4,
+                "value": 6291456
+              },
+              {
+                "id": 6,
+                "value": 262144
+              }
+            ]
+          },
+          {
+            "type": 8,
+            "typeName": "WINDOW_UPDATE",
+            "flags": 0,
+            "streamId": 0,
+            "length": 4,
+            "payloadHex": "00ef0001",
+            "windowIncrement": 15663105
+          },
+          {
+            "type": 1,
+            "typeName": "HEADERS",
+            "flags": 37,
+            "streamId": 1,
+            "length": 505,
+            "payloadHex": "80000000ff82418ff1617b2f41c83a273a1371a6de759f8704a36291a6c3796253d94ad58e62ff841a0b04e25a53d94ad59d095aa1f734c3498f52c80740874148b1275ad1ffb8fe6f4f61e935b4ff3f7de0fe42dbdfcfd29fce93a57858bb60ea93f9fbef07f226bf9fa53f9c473cd4154bd3d87a4bfcfdf783f90b6f7f3f408b4148b1275ad1ad49e33505023f30408d4148b1275ad1ad5d034ca7b29f07226d61634f53224092b6b9ac1c8558d520a4b6c2ad617b5a54251f01317ad9d07f66a281b0dae053fad0321aa49d13fda992a49685340c8a6adca7e28104416e277fb521aeba0bc8b1e632586d975765c53facd8f7e8cff4a506ea5531149d4ffda97a7b0f49580b6f2e05c0b814dc394761986d975765cf53ec497ca589d34d1f43aeba0c41a4c7a98f33a69a3fdf9a68fa1d75d0620d263d4c79a68fbed00177fe8d48e62b1d3cd1f46a4731581f734bf46a473158f058ebfa352398ac0ebaa6faf963e7efb4005defa1d75d0620d263d4c20d35459162f924e3aa62fdf782367efb4005dd408a4148b4a549275906497f83a8f517408a4148b4a549275a93c85f86a87dcd30d25f408a4148b4a549275ad416cf023f31408a4148b4a549275a42a13f8690e4b692d49f50929bd9abfa5242cb40d25fa523b3e94f684c9f518b2d4b70ddf45abefb4005df4086aec31ec327d785b6007d286f",
+            "priority": {
+              "exclusive": true,
+              "dependency": 0,
+              "weight": 256
+            },
+            "decodedHpack": [
+              {
+                "representation": "indexed",
+                "index": 2,
+                "reference": "static"
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 1,
+                "reference": "static",
+                "valueRawHex": "f1617b2f41c83a273a1371a6de759f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "indexed",
+                "index": 7,
+                "reference": "static"
+              },
+              {
+                "representation": "literal-without-indexing",
+                "index": 4,
+                "reference": "static",
+                "valueRawHex": "6291a6c3796253d94ad58e62ff841a0b04e25a53d94ad59d095aa1f734c3498f52c807",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b1275ad1ff",
+                "nameHuffman": true,
+                "valueRawHex": "fe6f4f61e935b4ff3f7de0fe42dbdfcfd29fce93a57858bb60ea93f9fbef07f226bf9fa53f9c473cd4154bd3d87a4bfcfdf783f90b6f7f3f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b1275ad1ad49e33505",
+                "nameHuffman": true,
+                "valueRawHex": "3f30",
+                "valueHuffman": false
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b1275ad1ad5d034ca7b29f",
+                "nameHuffman": true,
+                "valueRawHex": "226d61634f5322",
+                "valueHuffman": false
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "b6b9ac1c8558d520a4b6c2ad617b5a54251f",
+                "nameHuffman": true,
+                "valueRawHex": "31",
+                "valueHuffman": false
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 58,
+                "reference": "static",
+                "valueRawHex": "d07f66a281b0dae053fad0321aa49d13fda992a49685340c8a6adca7e28104416e277fb521aeba0bc8b1e632586d975765c53facd8f7e8cff4a506ea5531149d4ffda97a7b0f49580b6f2e05c0b814dc394761986d975765cf",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 19,
+                "reference": "static",
+                "valueRawHex": "497ca589d34d1f43aeba0c41a4c7a98f33a69a3fdf9a68fa1d75d0620d263d4c79a68fbed00177fe8d48e62b1d3cd1f46a4731581f734bf46a473158f058ebfa352398ac0ebaa6faf963e7efb4005defa1d75d0620d263d4c20d35459162f924e3aa62fdf782367efb4005dd",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b4a549275906497f",
+                "nameHuffman": true,
+                "valueRawHex": "a8f517",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b4a549275a93c85f",
+                "nameHuffman": true,
+                "valueRawHex": "a87dcd30d25f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b4a549275ad416cf",
+                "nameHuffman": true,
+                "valueRawHex": "3f31",
+                "valueHuffman": false
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b4a549275a42a13f",
+                "nameHuffman": true,
+                "valueRawHex": "90e4b692d49f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 16,
+                "reference": "static",
+                "valueRawHex": "9bd9abfa5242cb40d25fa523b3e94f684c9f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 17,
+                "reference": "static",
+                "valueRawHex": "2d4b70ddf45abefb4005df",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "aec31ec327d7",
+                "nameHuffman": true,
+                "valueRawHex": "b6007d286f",
+                "valueHuffman": true
+              }
+            ]
+          }
+        ],
+        "firstHeadersStreamId": 1,
+        "firstHeadersPayloadHex": "80000000ff82418ff1617b2f41c83a273a1371a6de759f8704a36291a6c3796253d94ad58e62ff841a0b04e25a53d94ad59d095aa1f734c3498f52c80740874148b1275ad1ffb8fe6f4f61e935b4ff3f7de0fe42dbdfcfd29fce93a57858bb60ea93f9fbef07f226bf9fa53f9c473cd4154bd3d87a4bfcfdf783f90b6f7f3f408b4148b1275ad1ad49e33505023f30408d4148b1275ad1ad5d034ca7b29f07226d61634f53224092b6b9ac1c8558d520a4b6c2ad617b5a54251f01317ad9d07f66a281b0dae053fad0321aa49d13fda992a49685340c8a6adca7e28104416e277fb521aeba0bc8b1e632586d975765c53facd8f7e8cff4a506ea5531149d4ffda97a7b0f49580b6f2e05c0b814dc394761986d975765cf53ec497ca589d34d1f43aeba0c41a4c7a98f33a69a3fdf9a68fa1d75d0620d263d4c79a68fbed00177fe8d48e62b1d3cd1f46a4731581f734bf46a473158f058ebfa352398ac0ebaa6faf963e7efb4005defa1d75d0620d263d4c20d35459162f924e3aa62fdf782367efb4005dd408a4148b4a549275906497f83a8f517408a4148b4a549275a93c85f86a87dcd30d25f408a4148b4a549275ad416cf023f31408a4148b4a549275a42a13f8690e4b692d49f50929bd9abfa5242cb40d25fa523b3e94f684c9f518b2d4b70ddf45abefb4005df4086aec31ec327d785b6007d286f",
+        "unexpectedPreHeadersFrames": []
+      },
+      "requests": [
+        {
+          "protocol": "h2",
+          "method": "GET",
+          "target": "/matrix/form-page?case=h2-form-post-navigation-s0",
+          "headers": [
+            [":method", "GET"],
+            [":authority", "wreq.localhost:45873"],
+            [":scheme", "https"],
+            [":path", "/matrix/form-page?case=h2-form-post-navigation-s0"],
+            ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""],
+            ["sec-ch-ua-mobile", "?0"],
+            ["sec-ch-ua-platform", "\"macOS\""],
+            ["upgrade-insecure-requests", "1"],
+            [
+              "user-agent",
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            ],
+            [
+              "accept",
+              "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+            ],
+            ["sec-fetch-site", "none"],
+            ["sec-fetch-mode", "navigate"],
+            ["sec-fetch-user", "?1"],
+            ["sec-fetch-dest", "document"],
+            ["accept-encoding", "gzip, deflate, br, zstd"],
+            ["accept-language", "en-US,en;q=0.9"],
+            ["priority", "u=0, i"]
+          ],
+          "bodyLength": 0,
+          "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "protocol": "h2",
+          "method": "POST",
+          "target": "/matrix/form-submit?case=h2-form-post-navigation-s0",
+          "headers": [
+            [":method", "POST"],
+            [":authority", "wreq.localhost:45873"],
+            [":scheme", "https"],
+            [":path", "/matrix/form-submit?case=h2-form-post-navigation-s0"],
+            ["content-length", "18"],
+            ["cache-control", "max-age=0"],
+            ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""],
+            ["sec-ch-ua-mobile", "?0"],
+            ["sec-ch-ua-platform", "\"macOS\""],
+            ["upgrade-insecure-requests", "1"],
+            ["content-type", "application/x-www-form-urlencoded"],
+            [
+              "user-agent",
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            ],
+            ["origin", "https://wreq.localhost:45873"],
+            [
+              "accept",
+              "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+            ],
+            ["sec-fetch-site", "same-origin"],
+            ["sec-fetch-mode", "navigate"],
+            ["sec-fetch-user", "?1"],
+            ["sec-fetch-dest", "document"],
+            ["referer", "https://wreq.localhost:45873/matrix/form-page?case=h2-form-post-navigation-s0"],
+            ["accept-encoding", "gzip, deflate, br, zstd"],
+            ["accept-language", "en-US,en;q=0.9"],
+            ["priority", "u=0, i"]
+          ],
+          "bodyLength": 18,
+          "bodySha256": "6ac9f1572099ed27e22b3f2d7fcd2730322c609cc430962d69a5d6a14f8304a8"
+        }
+      ],
+      "websocketUpgradeHeaders": [],
+      "websocketFrames": []
+    },
+    "h2-cache-validation": {
+      "actorOk": true,
+      "tlsFixedSha256": ["54e259a5991fb868351fdf857e682af4aedd9f2ff86dc894a50201458ea43c96"],
+      "tlsAlpn": ["h2"],
+      "tlsVersions": ["TLSv1.3"],
+      "tlsRecordTypes": [[[22, 769], [20, 771]]],
+      "h2Frames": [
+        [
+          {
+            "typeName": "SETTINGS",
+            "flags": 1,
+            "streamId": 0,
+            "length": 0,
+            "payloadHex": ""
+          },
+          {
+            "typeName": "SETTINGS",
+            "flags": 0,
+            "streamId": 0,
+            "length": 24,
+            "payloadHex": "000100010000000200000000000400600000000600040000"
+          },
+          {
+            "typeName": "WINDOW_UPDATE",
+            "flags": 0,
+            "streamId": 0,
+            "length": 4,
+            "payloadHex": "00ef0001"
+          },
+          {
+            "typeName": "HEADERS",
+            "flags": 37,
+            "streamId": 1,
+            "length": 498,
+            "payloadHex": "80000000ff82418ff1617b2f41c83a273a1371a6de759f87049c6291a6c37962b1cc5ff08341609c4b10649cab771d06906931ea590040874148b1275ad1ffb8fe6f4f61e935b4ff3f7de0fe42dbdfcfd29fce93a57858bb60ea93f9fbef07f226bf9fa53f9c473cd4154bd3d87a4bfcfdf783f90b6f7f3f408b4148b1275ad1ad49e33505023f30408d4148b1275ad1ad5d034ca7b29f07226d61634f53224092b6b9ac1c8558d520a4b6c2ad617b5a54251f01317ad9d07f66a281b0dae053fad0321aa49d13fda992a49685340c8a6adca7e28104416e277fb521aeba0bc8b1e632586d975765c53facd8f7e8cff4a506ea5531149d4ffda97a7b0f49580b6f2e05c0b814dc394761986d975765cf53ec497ca589d34d1f43aeba0c41a4c7a98f33a69a3fdf9a68fa1d75d0620d263d4c79a68fbed00177fe8d48e62b1d3cd1f46a4731581f734bf46a473158f058ebfa352398ac0ebaa6faf963e7efb4005defa1d75d0620d263d4c20d35459162f924e3aa62fdf782367efb4005dd408a4148b4a549275906497f83a8f517408a4148b4a549275a93c85f86a87dcd30d25f408a4148b4a549275ad416cf023f31408a4148b4a549275a42a13f8690e4b692d49f50929bd9abfa5242cb40d25fa523b3e94f684c9f518b2d4b70ddf45abefb4005df4086aec31ec327d785b6007d286f",
+            "priority": {
+              "exclusive": true,
+              "dependency": 0,
+              "weight": 256
+            }
+          },
+          {
+            "typeName": "HEADERS",
+            "flags": 37,
+            "streamId": 3,
+            "length": 133,
+            "payloadHex": "80000000db82cb87049d6291a6c379608324e5ff08341609c4b10649cab771d06906931ea5900fc8c6cac953032a2f2a7f068840e92ac7b0d31aaf7f068321ec477f05842d35a7d773b19d29ad171863c585ecbd0720e89ce84dc69b79d658a469b0de58ac7317fc20d0582712c419272addc741a41a4c7a96403fc5c47f0485b600fd286f",
+            "priority": {
+              "exclusive": true,
+              "dependency": 0,
+              "weight": 220
+            }
+          },
+          {
+            "typeName": "HEADERS",
+            "flags": 37,
+            "streamId": 5,
+            "length": 67,
+            "payloadHex": "80000000db82d187049d6291a6c379608324e5ff08341609c4b10649cab771d06906931ea5900fceccd0cfc3c2c1c0bfc6c50f1a8dfe6bb0f195620c93956ee1fe7fbe",
+            "priority": {
+              "exclusive": true,
+              "dependency": 0,
+              "weight": 220
+            }
+          }
+        ]
+      ],
+      "h2InitialProof": {
+        "prefaceHex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a",
+        "prefaceValid": true,
+        "frames": [
+          {
+            "type": 4,
+            "typeName": "SETTINGS",
+            "flags": 0,
+            "streamId": 0,
+            "length": 24,
+            "payloadHex": "000100010000000200000000000400600000000600040000",
+            "settings": [
+              {
+                "id": 1,
+                "value": 65536
+              },
+              {
+                "id": 2,
+                "value": 0
+              },
+              {
+                "id": 4,
+                "value": 6291456
+              },
+              {
+                "id": 6,
+                "value": 262144
+              }
+            ]
+          },
+          {
+            "type": 8,
+            "typeName": "WINDOW_UPDATE",
+            "flags": 0,
+            "streamId": 0,
+            "length": 4,
+            "payloadHex": "00ef0001",
+            "windowIncrement": 15663105
+          },
+          {
+            "type": 1,
+            "typeName": "HEADERS",
+            "flags": 37,
+            "streamId": 1,
+            "length": 498,
+            "payloadHex": "80000000ff82418ff1617b2f41c83a273a1371a6de759f87049c6291a6c37962b1cc5ff08341609c4b10649cab771d06906931ea590040874148b1275ad1ffb8fe6f4f61e935b4ff3f7de0fe42dbdfcfd29fce93a57858bb60ea93f9fbef07f226bf9fa53f9c473cd4154bd3d87a4bfcfdf783f90b6f7f3f408b4148b1275ad1ad49e33505023f30408d4148b1275ad1ad5d034ca7b29f07226d61634f53224092b6b9ac1c8558d520a4b6c2ad617b5a54251f01317ad9d07f66a281b0dae053fad0321aa49d13fda992a49685340c8a6adca7e28104416e277fb521aeba0bc8b1e632586d975765c53facd8f7e8cff4a506ea5531149d4ffda97a7b0f49580b6f2e05c0b814dc394761986d975765cf53ec497ca589d34d1f43aeba0c41a4c7a98f33a69a3fdf9a68fa1d75d0620d263d4c79a68fbed00177fe8d48e62b1d3cd1f46a4731581f734bf46a473158f058ebfa352398ac0ebaa6faf963e7efb4005defa1d75d0620d263d4c20d35459162f924e3aa62fdf782367efb4005dd408a4148b4a549275906497f83a8f517408a4148b4a549275a93c85f86a87dcd30d25f408a4148b4a549275ad416cf023f31408a4148b4a549275a42a13f8690e4b692d49f50929bd9abfa5242cb40d25fa523b3e94f684c9f518b2d4b70ddf45abefb4005df4086aec31ec327d785b6007d286f",
+            "priority": {
+              "exclusive": true,
+              "dependency": 0,
+              "weight": 256
+            },
+            "decodedHpack": [
+              {
+                "representation": "indexed",
+                "index": 2,
+                "reference": "static"
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 1,
+                "reference": "static",
+                "valueRawHex": "f1617b2f41c83a273a1371a6de759f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "indexed",
+                "index": 7,
+                "reference": "static"
+              },
+              {
+                "representation": "literal-without-indexing",
+                "index": 4,
+                "reference": "static",
+                "valueRawHex": "6291a6c37962b1cc5ff08341609c4b10649cab771d06906931ea5900",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b1275ad1ff",
+                "nameHuffman": true,
+                "valueRawHex": "fe6f4f61e935b4ff3f7de0fe42dbdfcfd29fce93a57858bb60ea93f9fbef07f226bf9fa53f9c473cd4154bd3d87a4bfcfdf783f90b6f7f3f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b1275ad1ad49e33505",
+                "nameHuffman": true,
+                "valueRawHex": "3f30",
+                "valueHuffman": false
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b1275ad1ad5d034ca7b29f",
+                "nameHuffman": true,
+                "valueRawHex": "226d61634f5322",
+                "valueHuffman": false
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "b6b9ac1c8558d520a4b6c2ad617b5a54251f",
+                "nameHuffman": true,
+                "valueRawHex": "31",
+                "valueHuffman": false
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 58,
+                "reference": "static",
+                "valueRawHex": "d07f66a281b0dae053fad0321aa49d13fda992a49685340c8a6adca7e28104416e277fb521aeba0bc8b1e632586d975765c53facd8f7e8cff4a506ea5531149d4ffda97a7b0f49580b6f2e05c0b814dc394761986d975765cf",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 19,
+                "reference": "static",
+                "valueRawHex": "497ca589d34d1f43aeba0c41a4c7a98f33a69a3fdf9a68fa1d75d0620d263d4c79a68fbed00177fe8d48e62b1d3cd1f46a4731581f734bf46a473158f058ebfa352398ac0ebaa6faf963e7efb4005defa1d75d0620d263d4c20d35459162f924e3aa62fdf782367efb4005dd",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b4a549275906497f",
+                "nameHuffman": true,
+                "valueRawHex": "a8f517",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b4a549275a93c85f",
+                "nameHuffman": true,
+                "valueRawHex": "a87dcd30d25f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b4a549275ad416cf",
+                "nameHuffman": true,
+                "valueRawHex": "3f31",
+                "valueHuffman": false
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b4a549275a42a13f",
+                "nameHuffman": true,
+                "valueRawHex": "90e4b692d49f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 16,
+                "reference": "static",
+                "valueRawHex": "9bd9abfa5242cb40d25fa523b3e94f684c9f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 17,
+                "reference": "static",
+                "valueRawHex": "2d4b70ddf45abefb4005df",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "aec31ec327d7",
+                "nameHuffman": true,
+                "valueRawHex": "b6007d286f",
+                "valueHuffman": true
+              }
+            ]
+          }
+        ],
+        "firstHeadersStreamId": 1,
+        "firstHeadersPayloadHex": "80000000ff82418ff1617b2f41c83a273a1371a6de759f87049c6291a6c37962b1cc5ff08341609c4b10649cab771d06906931ea590040874148b1275ad1ffb8fe6f4f61e935b4ff3f7de0fe42dbdfcfd29fce93a57858bb60ea93f9fbef07f226bf9fa53f9c473cd4154bd3d87a4bfcfdf783f90b6f7f3f408b4148b1275ad1ad49e33505023f30408d4148b1275ad1ad5d034ca7b29f07226d61634f53224092b6b9ac1c8558d520a4b6c2ad617b5a54251f01317ad9d07f66a281b0dae053fad0321aa49d13fda992a49685340c8a6adca7e28104416e277fb521aeba0bc8b1e632586d975765c53facd8f7e8cff4a506ea5531149d4ffda97a7b0f49580b6f2e05c0b814dc394761986d975765cf53ec497ca589d34d1f43aeba0c41a4c7a98f33a69a3fdf9a68fa1d75d0620d263d4c79a68fbed00177fe8d48e62b1d3cd1f46a4731581f734bf46a473158f058ebfa352398ac0ebaa6faf963e7efb4005defa1d75d0620d263d4c20d35459162f924e3aa62fdf782367efb4005dd408a4148b4a549275906497f83a8f517408a4148b4a549275a93c85f86a87dcd30d25f408a4148b4a549275ad416cf023f31408a4148b4a549275a42a13f8690e4b692d49f50929bd9abfa5242cb40d25fa523b3e94f684c9f518b2d4b70ddf45abefb4005df4086aec31ec327d785b6007d286f",
+        "unexpectedPreHeadersFrames": []
+      },
+      "requests": [
+        {
+          "protocol": "h2",
+          "method": "GET",
+          "target": "/matrix/page?case=h2-cache-validation-s0",
+          "headers": [
+            [":method", "GET"],
+            [":authority", "wreq.localhost:45873"],
+            [":scheme", "https"],
+            [":path", "/matrix/page?case=h2-cache-validation-s0"],
+            ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""],
+            ["sec-ch-ua-mobile", "?0"],
+            ["sec-ch-ua-platform", "\"macOS\""],
+            ["upgrade-insecure-requests", "1"],
+            [
+              "user-agent",
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            ],
+            [
+              "accept",
+              "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+            ],
+            ["sec-fetch-site", "none"],
+            ["sec-fetch-mode", "navigate"],
+            ["sec-fetch-user", "?1"],
+            ["sec-fetch-dest", "document"],
+            ["accept-encoding", "gzip, deflate, br, zstd"],
+            ["accept-language", "en-US,en;q=0.9"],
+            ["priority", "u=0, i"]
+          ],
+          "bodyLength": 0,
+          "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "protocol": "h2",
+          "method": "GET",
+          "target": "/matrix/cache?case=h2-cache-validation-s0",
+          "headers": [
+            [":method", "GET"],
+            [":authority", "wreq.localhost:45873"],
+            [":scheme", "https"],
+            [":path", "/matrix/cache?case=h2-cache-validation-s0"],
+            ["sec-ch-ua-platform", "\"macOS\""],
+            [
+              "user-agent",
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            ],
+            ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""],
+            ["sec-ch-ua-mobile", "?0"],
+            ["accept", "*/*"],
+            ["sec-fetch-site", "same-origin"],
+            ["sec-fetch-mode", "cors"],
+            ["sec-fetch-dest", "empty"],
+            ["referer", "https://wreq.localhost:45873/matrix/page?case=h2-cache-validation-s0"],
+            ["accept-encoding", "gzip, deflate, br, zstd"],
+            ["accept-language", "en-US,en;q=0.9"],
+            ["priority", "u=1, i"]
+          ],
+          "bodyLength": 0,
+          "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "protocol": "h2",
+          "method": "GET",
+          "target": "/matrix/cache?case=h2-cache-validation-s0",
+          "headers": [
+            [":method", "GET"],
+            [":authority", "wreq.localhost:45873"],
+            [":scheme", "https"],
+            [":path", "/matrix/cache?case=h2-cache-validation-s0"],
+            ["sec-ch-ua-platform", "\"macOS\""],
+            [
+              "user-agent",
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            ],
+            ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""],
+            ["sec-ch-ua-mobile", "?0"],
+            ["accept", "*/*"],
+            ["sec-fetch-site", "same-origin"],
+            ["sec-fetch-mode", "cors"],
+            ["sec-fetch-dest", "empty"],
+            ["referer", "https://wreq.localhost:45873/matrix/page?case=h2-cache-validation-s0"],
+            ["accept-encoding", "gzip, deflate, br, zstd"],
+            ["accept-language", "en-US,en;q=0.9"],
+            ["if-none-match", "\"probe-cache-v1\""],
+            ["priority", "u=1, i"]
+          ],
+          "bodyLength": 0,
+          "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "websocketUpgradeHeaders": [],
+      "websocketFrames": []
+    },
+    "h1-navigation": {
+      "actorOk": true,
+      "tlsFixedSha256": ["05457aa74920cc8ef7074fd2407bd02a1722d5333d17cb1f6ffa75fc09ceb52e"],
+      "tlsAlpn": ["http/1.1"],
+      "tlsVersions": ["TLSv1.3"],
+      "tlsRecordTypes": [[[22, 769], [20, 771]]],
+      "h2Frames": [[]],
+      "requests": [
+        {
+          "protocol": "http1",
+          "method": "GET",
+          "target": "/matrix/nav?case=h1-navigation-s0",
+          "headers": [
+            ["Host", "wreq.localhost:45873"],
+            ["Connection", "keep-alive"],
+            ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""],
+            ["sec-ch-ua-mobile", "?0"],
+            ["sec-ch-ua-platform", "\"macOS\""],
+            ["Upgrade-Insecure-Requests", "1"],
+            [
+              "User-Agent",
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            ],
+            [
+              "Accept",
+              "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+            ],
+            ["Sec-Fetch-Site", "none"],
+            ["Sec-Fetch-Mode", "navigate"],
+            ["Sec-Fetch-User", "?1"],
+            ["Sec-Fetch-Dest", "document"],
+            ["Accept-Encoding", "gzip, deflate, br, zstd"],
+            ["Accept-Language", "en-US,en;q=0.9"]
+          ],
+          "bodyLength": 0,
+          "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "websocketUpgradeHeaders": [],
+      "websocketFrames": []
+    },
+    "h1-fetch-same-origin": {
+      "actorOk": true,
+      "tlsFixedSha256": ["05457aa74920cc8ef7074fd2407bd02a1722d5333d17cb1f6ffa75fc09ceb52e"],
+      "tlsAlpn": ["http/1.1"],
+      "tlsVersions": ["TLSv1.3"],
+      "tlsRecordTypes": [[[22, 769], [20, 771]]],
+      "h2Frames": [[]],
+      "requests": [
+        {
+          "protocol": "http1",
+          "method": "GET",
+          "target": "/matrix/page?case=h1-fetch-same-origin-s0",
+          "headers": [
+            ["Host", "wreq.localhost:45873"],
+            ["Connection", "keep-alive"],
+            ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""],
+            ["sec-ch-ua-mobile", "?0"],
+            ["sec-ch-ua-platform", "\"macOS\""],
+            ["Upgrade-Insecure-Requests", "1"],
+            [
+              "User-Agent",
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            ],
+            [
+              "Accept",
+              "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+            ],
+            ["Sec-Fetch-Site", "none"],
+            ["Sec-Fetch-Mode", "navigate"],
+            ["Sec-Fetch-User", "?1"],
+            ["Sec-Fetch-Dest", "document"],
+            ["Accept-Encoding", "gzip, deflate, br, zstd"],
+            ["Accept-Language", "en-US,en;q=0.9"]
+          ],
+          "bodyLength": 0,
+          "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "protocol": "http1",
+          "method": "GET",
+          "target": "/matrix/fetch?case=h1-fetch-same-origin-s0",
+          "headers": [
+            ["Host", "wreq.localhost:45873"],
+            ["Connection", "keep-alive"],
+            ["sec-ch-ua-platform", "\"macOS\""],
+            [
+              "User-Agent",
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            ],
+            ["accept", "application/json"],
+            ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""],
+            ["sec-ch-ua-mobile", "?0"],
+            ["Sec-Fetch-Site", "same-origin"],
+            ["Sec-Fetch-Mode", "cors"],
+            ["Sec-Fetch-Dest", "empty"],
+            ["Referer", "https://wreq.localhost:45873/matrix/page?case=h1-fetch-same-origin-s0"],
+            ["Accept-Encoding", "gzip, deflate, br, zstd"],
+            ["Accept-Language", "en-US,en;q=0.9"]
+          ],
+          "bodyLength": 0,
+          "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "websocketUpgradeHeaders": [],
+      "websocketFrames": []
+    },
+    "h1-cache-validation": {
+      "actorOk": false,
+      "tlsFixedSha256": [null, null],
+      "tlsAlpn": [null, null],
+      "tlsVersions": [null, null],
+      "tlsRecordTypes": [[], []],
+      "h2Frames": [[], []],
+      "requests": [],
+      "websocketUpgradeHeaders": [],
+      "websocketFrames": []
+    },
+    "websocket": {
+      "actorOk": true,
+      "tlsFixedSha256": ["05457aa74920cc8ef7074fd2407bd02a1722d5333d17cb1f6ffa75fc09ceb52e"],
+      "tlsAlpn": ["http/1.1"],
+      "tlsVersions": ["TLSv1.3"],
+      "tlsRecordTypes": [[[22, 769], [20, 771]]],
+      "h2Frames": [[]],
+      "requests": [
+        {
+          "protocol": "http1",
+          "method": "GET",
+          "target": "/matrix/page?case=websocket-s0",
+          "headers": [
+            ["Host", "wreq.localhost:45873"],
+            ["Connection", "keep-alive"],
+            ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""],
+            ["sec-ch-ua-mobile", "?0"],
+            ["sec-ch-ua-platform", "\"macOS\""],
+            ["Upgrade-Insecure-Requests", "1"],
+            [
+              "User-Agent",
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            ],
+            [
+              "Accept",
+              "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+            ],
+            ["Sec-Fetch-Site", "none"],
+            ["Sec-Fetch-Mode", "navigate"],
+            ["Sec-Fetch-User", "?1"],
+            ["Sec-Fetch-Dest", "document"],
+            ["Accept-Encoding", "gzip, deflate, br, zstd"],
+            ["Accept-Language", "en-US,en;q=0.9"]
+          ],
+          "bodyLength": 0,
+          "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "websocketUpgradeHeaders": [
+        [
+          ["Host", "wreq.localhost:45873"],
+          ["Connection", "Upgrade"],
+          ["Pragma", "no-cache"],
+          ["Cache-Control", "no-cache"],
+          [
+            "User-Agent",
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+          ],
+          ["Upgrade", "websocket"],
+          ["Origin", "https://wreq.localhost:45873"],
+          ["Sec-WebSocket-Version", "13"],
+          ["Accept-Encoding", "gzip, deflate, br, zstd"],
+          ["Accept-Language", "en-US,en;q=0.9"],
+          ["Sec-WebSocket-Key", "<random>"],
+          ["Sec-WebSocket-Extensions", "permessage-deflate; client_max_window_bits"]
+        ]
+      ],
+      "websocketFrames": [
+        {
+          "fin": true,
+          "rsv1": true,
+          "rsv2": false,
+          "rsv3": false,
+          "opcode": 1,
+          "masked": true,
+          "wirePayloadLength": 7,
+          "payloadHex": "ca48cdc9c90700"
+        },
+        {
+          "fin": true,
+          "rsv1": true,
+          "rsv2": false,
+          "rsv3": false,
+          "opcode": 2,
+          "masked": true,
+          "wirePayloadLength": 6,
+          "payloadHex": "626462fe0500"
+        },
+        {
+          "fin": true,
+          "rsv1": true,
+          "rsv2": false,
+          "rsv3": false,
+          "opcode": 1,
+          "masked": true,
+          "wirePayloadLength": 281,
+          "payloadHex": "ecc8b90900201000b0891c4ae1140b1fc4fd710d8ba44c3db98d9837dfbe66da679548d539e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39e79c73ce39f7c53d00"
+        },
+        {
+          "fin": true,
+          "rsv1": false,
+          "rsv2": false,
+          "rsv3": false,
+          "opcode": 10,
+          "masked": true,
+          "wirePayloadLength": 10,
+          "payloadHex": "70726f62652d70696e67"
+        },
+        {
+          "fin": true,
+          "rsv1": false,
+          "rsv2": false,
+          "rsv3": false,
+          "opcode": 8,
+          "masked": true,
+          "wirePayloadLength": 6,
+          "payloadHex": "03e8646f6e65"
+        }
+      ]
+    },
+    "websocket-context-takeover": {
+      "actorOk": true,
+      "tlsFixedSha256": ["05457aa74920cc8ef7074fd2407bd02a1722d5333d17cb1f6ffa75fc09ceb52e"],
+      "tlsAlpn": ["http/1.1"],
+      "tlsVersions": ["TLSv1.3"],
+      "tlsRecordTypes": [[[22, 769], [20, 771]]],
+      "h2Frames": [[]],
+      "requests": [
+        {
+          "protocol": "http1",
+          "method": "GET",
+          "target": "/matrix/page?case=websocket-context-takeover-s0",
+          "headers": [
+            ["Host", "wreq.localhost:45873"],
+            ["Connection", "keep-alive"],
+            ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""],
+            ["sec-ch-ua-mobile", "?0"],
+            ["sec-ch-ua-platform", "\"macOS\""],
+            ["Upgrade-Insecure-Requests", "1"],
+            [
+              "User-Agent",
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            ],
+            [
+              "Accept",
+              "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+            ],
+            ["Sec-Fetch-Site", "none"],
+            ["Sec-Fetch-Mode", "navigate"],
+            ["Sec-Fetch-User", "?1"],
+            ["Sec-Fetch-Dest", "document"],
+            ["Accept-Encoding", "gzip, deflate, br, zstd"],
+            ["Accept-Language", "en-US,en;q=0.9"]
+          ],
+          "bodyLength": 0,
+          "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "websocketUpgradeHeaders": [
+        [
+          ["Host", "wreq.localhost:45873"],
+          ["Connection", "Upgrade"],
+          ["Pragma", "no-cache"],
+          ["Cache-Control", "no-cache"],
+          [
+            "User-Agent",
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+          ],
+          ["Upgrade", "websocket"],
+          ["Origin", "https://wreq.localhost:45873"],
+          ["Sec-WebSocket-Version", "13"],
+          ["Accept-Encoding", "gzip, deflate, br, zstd"],
+          ["Accept-Language", "en-US,en;q=0.9"],
+          ["Sec-WebSocket-Key", "<random>"],
+          ["Sec-WebSocket-Extensions", "permessage-deflate; client_max_window_bits"]
+        ]
+      ],
+      "websocketFrames": [
+        {
+          "fin": true,
+          "rsv1": true,
+          "rsv2": false,
+          "rsv3": false,
+          "opcode": 1,
+          "masked": true,
+          "wirePayloadLength": 52,
+          "payloadHex": "4acecf2b49ad28d12d49cc4ecd2f4b2dd22d28ca4f4ad53530343236313533b7b04c4c4a4e494dd34d1e5537aa6e54dda0530700"
+        },
+        {
+          "fin": true,
+          "rsv1": true,
+          "rsv2": false,
+          "rsv3": false,
+          "opcode": 1,
+          "masked": true,
+          "wirePayloadLength": 11,
+          "payloadHex": "1a5537aa6e54ddd0550700"
+        },
+        {
+          "fin": true,
+          "rsv1": true,
+          "rsv2": false,
+          "rsv3": false,
+          "opcode": 1,
+          "masked": true,
+          "wirePayloadLength": 11,
+          "payloadHex": "1a5537aa6e54ddd0550700"
+        },
+        {
+          "fin": true,
+          "rsv1": true,
+          "rsv2": false,
+          "rsv3": false,
+          "opcode": 1,
+          "masked": true,
+          "wirePayloadLength": 11,
+          "payloadHex": "1a5537aa6e54ddd0550700"
+        },
+        {
+          "fin": true,
+          "rsv1": true,
+          "rsv2": false,
+          "rsv3": false,
+          "opcode": 1,
+          "masked": true,
+          "wirePayloadLength": 11,
+          "payloadHex": "1a5537aa6e54ddd0550700"
+        },
+        {
+          "fin": true,
+          "rsv1": true,
+          "rsv2": false,
+          "rsv3": false,
+          "opcode": 1,
+          "masked": true,
+          "wirePayloadLength": 11,
+          "payloadHex": "1a5537aa6e54ddd0550700"
+        },
+        {
+          "fin": true,
+          "rsv1": false,
+          "rsv2": false,
+          "rsv3": false,
+          "opcode": 10,
+          "masked": true,
+          "wirePayloadLength": 10,
+          "payloadHex": "70726f62652d70696e67"
+        },
+        {
+          "fin": true,
+          "rsv1": false,
+          "rsv2": false,
+          "rsv3": false,
+          "opcode": 8,
+          "masked": true,
+          "wirePayloadLength": 6,
+          "payloadHex": "03e8646f6e65"
+        }
+      ]
+    },
+    "websocket-large-fragmentation": {
+      "actorOk": true,
+      "tlsFixedSha256": ["05457aa74920cc8ef7074fd2407bd02a1722d5333d17cb1f6ffa75fc09ceb52e"],
+      "tlsAlpn": ["http/1.1"],
+      "tlsVersions": ["TLSv1.3"],
+      "tlsRecordTypes": [[[22, 769], [20, 771]]],
+      "h2Frames": [[]],
+      "requests": [
+        {
+          "protocol": "http1",
+          "method": "GET",
+          "target": "/matrix/page?case=websocket-large-fragmentation-s0",
+          "headers": [
+            ["Host", "wreq.localhost:45873"],
+            ["Connection", "keep-alive"],
+            ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""],
+            ["sec-ch-ua-mobile", "?0"],
+            ["sec-ch-ua-platform", "\"macOS\""],
+            ["Upgrade-Insecure-Requests", "1"],
+            [
+              "User-Agent",
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            ],
+            [
+              "Accept",
+              "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+            ],
+            ["Sec-Fetch-Site", "none"],
+            ["Sec-Fetch-Mode", "navigate"],
+            ["Sec-Fetch-User", "?1"],
+            ["Sec-Fetch-Dest", "document"],
+            ["Accept-Encoding", "gzip, deflate, br, zstd"],
+            ["Accept-Language", "en-US,en;q=0.9"]
+          ],
+          "bodyLength": 0,
+          "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "websocketUpgradeHeaders": [
+        [
+          ["Host", "wreq.localhost:45873"],
+          ["Connection", "Upgrade"],
+          ["Pragma", "no-cache"],
+          ["Cache-Control", "no-cache"],
+          [
+            "User-Agent",
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+          ],
+          ["Upgrade", "websocket"],
+          ["Origin", "https://wreq.localhost:45873"],
+          ["Sec-WebSocket-Version", "13"],
+          ["Accept-Encoding", "gzip, deflate, br, zstd"],
+          ["Accept-Language", "en-US,en;q=0.9"],
+          ["Sec-WebSocket-Key", "<random>"],
+          ["Sec-WebSocket-Extensions", "permessage-deflate; client_max_window_bits"]
+        ]
+      ],
+      "websocketFrames": [
+        {
+          "fin": true,
+          "rsv1": true,
+          "rsv2": false,
+          "rsv3": false,
+          "opcode": 2,
+          "masked": true,
+          "wirePayloadLength": 4204,
+          "payloadHex": "dcd2531200860100d1d86a6cdbb6d9d86a6cdbb6dda46d6c9b8d6ddbb66de70cf9c8ce9b1c607fdeecb0532fb9f96117deffdea0132fb4fe7e67defedaaf63cff5afdd4ebcfeb96f479e6985ed8ebde2b14f87996a89cd0ebde0be77079968c1f5f63de3b6577f196bced577fddfff9ffd66a41997dff698cb1ffd64e82917dff490f3ef7d67e0091758779fd36f7de5e731e7586d97ff5ef7ccd723ceb0dc36475ff6c8c7434df1cf4d0e3eef9eb7079a60fe75f63eed96977f1a63f65577fecfb54f7ff58fe997ddfaa84b1ffe68c8c917dbf8a073ef7e6bc0f1e75b7baf536f7ee9c7d1675b65a713ae79eacb11a65b66ab232f79e8c321265b74a303cfb9ebcd01c69b77ad3d4fb9e9c51f469b75e51d8fbffac92f869f76e92d8fb8f8c10f069f74910d0f38fbce377e1f779e35f738f9c617be1f75969576f8f7554f7c3edc344b6d71f8450fbc3fd8240b6fb0ff5977bcfedb3873afb1fb49373cffdd2833afb8fd71573efed99f0e86fd7b81fdf5c23618b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640a062e9982814ba660e0922918b8640af60700"
+        },
+        {
+          "fin": true,
+          "rsv1": false,
+          "rsv2": false,
+          "rsv3": false,
+          "opcode": 10,
+          "masked": true,
+          "wirePayloadLength": 10,
+          "payloadHex": "70726f62652d70696e67"
+        },
+        {
+          "fin": true,
+          "rsv1": false,
+          "rsv2": false,
+          "rsv3": false,
+          "opcode": 8,
+          "masked": true,
+          "wirePayloadLength": 6,
+          "payloadHex": "03e8646f6e65"
+        }
+      ]
+    },
+    "websocket-protocol-error": {
+      "actorOk": true,
+      "tlsFixedSha256": ["05457aa74920cc8ef7074fd2407bd02a1722d5333d17cb1f6ffa75fc09ceb52e"],
+      "tlsAlpn": ["http/1.1"],
+      "tlsVersions": ["TLSv1.3"],
+      "tlsRecordTypes": [[[22, 769], [20, 771]]],
+      "h2Frames": [[]],
+      "requests": [
+        {
+          "protocol": "http1",
+          "method": "GET",
+          "target": "/matrix/page?case=websocket-protocol-error-s0",
+          "headers": [
+            ["Host", "wreq.localhost:45873"],
+            ["Connection", "keep-alive"],
+            ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""],
+            ["sec-ch-ua-mobile", "?0"],
+            ["sec-ch-ua-platform", "\"macOS\""],
+            ["Upgrade-Insecure-Requests", "1"],
+            [
+              "User-Agent",
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            ],
+            [
+              "Accept",
+              "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+            ],
+            ["Sec-Fetch-Site", "none"],
+            ["Sec-Fetch-Mode", "navigate"],
+            ["Sec-Fetch-User", "?1"],
+            ["Sec-Fetch-Dest", "document"],
+            ["Accept-Encoding", "gzip, deflate, br, zstd"],
+            ["Accept-Language", "en-US,en;q=0.9"]
+          ],
+          "bodyLength": 0,
+          "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "websocketUpgradeHeaders": [
+        [
+          ["Host", "wreq.localhost:45873"],
+          ["Connection", "Upgrade"],
+          ["Pragma", "no-cache"],
+          ["Cache-Control", "no-cache"],
+          [
+            "User-Agent",
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+          ],
+          ["Upgrade", "websocket"],
+          ["Origin", "https://wreq.localhost:45873"],
+          ["Sec-WebSocket-Version", "13"],
+          ["Accept-Encoding", "gzip, deflate, br, zstd"],
+          ["Accept-Language", "en-US,en;q=0.9"],
+          ["Sec-WebSocket-Key", "<random>"],
+          ["Sec-WebSocket-Extensions", "permessage-deflate; client_max_window_bits"]
+        ]
+      ],
+      "websocketFrames": [
+        {
+          "fin": true,
+          "rsv1": true,
+          "rsv2": false,
+          "rsv3": false,
+          "opcode": 1,
+          "masked": true,
+          "wirePayloadLength": 22,
+          "payloadHex": "2a28ca2fc94fcecfd14d2d2aca2fd22d28ca4f4a0500"
+        },
+        {
+          "fin": true,
+          "rsv1": false,
+          "rsv2": false,
+          "rsv3": false,
+          "opcode": 8,
+          "masked": true,
+          "wirePayloadLength": 22,
+          "payloadHex": "03ea496e76616c696420726573657276656420626974"
+        }
+      ]
+    },
+    "websocket-reset": {
+      "actorOk": true,
+      "tlsFixedSha256": ["05457aa74920cc8ef7074fd2407bd02a1722d5333d17cb1f6ffa75fc09ceb52e"],
+      "tlsAlpn": ["http/1.1"],
+      "tlsVersions": ["TLSv1.3"],
+      "tlsRecordTypes": [[[22, 769], [20, 771]]],
+      "h2Frames": [[]],
+      "requests": [
+        {
+          "protocol": "http1",
+          "method": "GET",
+          "target": "/matrix/page?case=websocket-reset-s0",
+          "headers": [
+            ["Host", "wreq.localhost:45873"],
+            ["Connection", "keep-alive"],
+            ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""],
+            ["sec-ch-ua-mobile", "?0"],
+            ["sec-ch-ua-platform", "\"macOS\""],
+            ["Upgrade-Insecure-Requests", "1"],
+            [
+              "User-Agent",
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            ],
+            [
+              "Accept",
+              "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+            ],
+            ["Sec-Fetch-Site", "none"],
+            ["Sec-Fetch-Mode", "navigate"],
+            ["Sec-Fetch-User", "?1"],
+            ["Sec-Fetch-Dest", "document"],
+            ["Accept-Encoding", "gzip, deflate, br, zstd"],
+            ["Accept-Language", "en-US,en;q=0.9"]
+          ],
+          "bodyLength": 0,
+          "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "websocketUpgradeHeaders": [
+        [
+          ["Host", "wreq.localhost:45873"],
+          ["Connection", "Upgrade"],
+          ["Pragma", "no-cache"],
+          ["Cache-Control", "no-cache"],
+          [
+            "User-Agent",
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+          ],
+          ["Upgrade", "websocket"],
+          ["Origin", "https://wreq.localhost:45873"],
+          ["Sec-WebSocket-Version", "13"],
+          ["Accept-Encoding", "gzip, deflate, br, zstd"],
+          ["Accept-Language", "en-US,en;q=0.9"],
+          ["Sec-WebSocket-Key", "<random>"],
+          ["Sec-WebSocket-Extensions", "permessage-deflate; client_max_window_bits"]
+        ]
+      ],
+      "websocketFrames": [
+        {
+          "fin": true,
+          "rsv1": true,
+          "rsv2": false,
+          "rsv3": false,
+          "opcode": 1,
+          "masked": true,
+          "wirePayloadLength": 22,
+          "payloadHex": "2a28ca2fc94fcecfd14d2d2aca2fd22d28ca4f4a0500"
+        }
+      ]
+    },
+    "h2-subresources": {
+      "actorOk": true,
+      "tlsFixedSha256": ["54e259a5991fb868351fdf857e682af4aedd9f2ff86dc894a50201458ea43c96"],
+      "tlsAlpn": ["h2"],
+      "tlsVersions": ["TLSv1.3"],
+      "tlsRecordTypes": [[[22, 769], [20, 771]]],
+      "h2Frames": [
+        [
+          {
+            "typeName": "SETTINGS",
+            "flags": 1,
+            "streamId": 0,
+            "length": 0,
+            "payloadHex": ""
+          },
+          {
+            "typeName": "SETTINGS",
+            "flags": 0,
+            "streamId": 0,
+            "length": 24,
+            "payloadHex": "000100010000000200000000000400600000000600040000"
+          },
+          {
+            "typeName": "WINDOW_UPDATE",
+            "flags": 0,
+            "streamId": 0,
+            "length": 4,
+            "payloadHex": "00ef0001"
+          },
+          {
+            "typeName": "HEADERS",
+            "flags": 37,
+            "streamId": 1,
+            "length": 501,
+            "payloadHex": "80000000ff82418ff1617b2f41c83a273a1371a6de759f87049f6291a6c3796116c761507b6c2151fe10682c1389645b1d8541edb08542c80740874148b1275ad1ffb8fe6f4f61e935b4ff3f7de0fe42dbdfcfd29fce93a57858bb60ea93f9fbef07f226bf9fa53f9c473cd4154bd3d87a4bfcfdf783f90b6f7f3f408b4148b1275ad1ad49e33505023f30408d4148b1275ad1ad5d034ca7b29f07226d61634f53224092b6b9ac1c8558d520a4b6c2ad617b5a54251f01317ad9d07f66a281b0dae053fad0321aa49d13fda992a49685340c8a6adca7e28104416e277fb521aeba0bc8b1e632586d975765c53facd8f7e8cff4a506ea5531149d4ffda97a7b0f49580b6f2e05c0b814dc394761986d975765cf53ec497ca589d34d1f43aeba0c41a4c7a98f33a69a3fdf9a68fa1d75d0620d263d4c79a68fbed00177fe8d48e62b1d3cd1f46a4731581f734bf46a473158f058ebfa352398ac0ebaa6faf963e7efb4005defa1d75d0620d263d4c20d35459162f924e3aa62fdf782367efb4005dd408a4148b4a549275906497f83a8f517408a4148b4a549275a93c85f86a87dcd30d25f408a4148b4a549275ad416cf023f31408a4148b4a549275a42a13f8690e4b692d49f50929bd9abfa5242cb40d25fa523b3e94f684c9f518b2d4b70ddf45abefb4005df4086aec31ec327d785b6007d286f",
+            "priority": {
+              "exclusive": true,
+              "dependency": 0,
+              "weight": 256
+            }
+          },
+          {
+            "typeName": "HEADERS",
+            "flags": 37,
+            "streamId": 3,
+            "length": 146,
+            "payloadHex": "80000000ff82cb87049d6291a6c3796109f541572211fe10682c1389645b1d8541edb08542c807c8c6cac9538e497ca582211f5f2c7cfdf6800b877f068840e92ac7b0d31aaf7f0685a8eb10f6237f0584427d505f73b39d29ad171863c585ecbd0720e89ce84dc69b79d658a469b0de5845b1d8541edb08547f841a0b04e25916c761507b6c2150b201c5c47f0403753d30",
+            "priority": {
+              "exclusive": true,
+              "dependency": 0,
+              "weight": 256
+            }
+          },
+          {
+            "typeName": "HEADERS",
+            "flags": 37,
+            "streamId": 5,
+            "length": 66,
+            "payloadHex": "80000003db82d187049d6291a6c3796104b0d5a57e88ff08341609c4b22d8ec2a0f6d842a16403ceccd0cf53032a2f2ac3c27f0284412c3569c1c8c77f0103753d31",
+            "priority": {
+              "exclusive": true,
+              "dependency": 3,
+              "weight": 220
+            }
+          },
+          {
+            "typeName": "HEADERS",
+            "flags": 37,
+            "streamId": 7,
+            "length": 122,
+            "payloadHex": "80000005b682d487049d6291a6c37960d48e62af5d537f841a0b04e25916c761507b6c2150b201d1cfd3d253b9352398ac74f347d1a91cc5607dcd2fd1a91cc563c163afe8d48e62b03aea9be8d48e62b08ef37fbf34d1f46a473158f9faf963e7efb4005defc6c57f0184352398bfc4cbca7f0185b6017d286f",
+            "priority": {
+              "exclusive": true,
+              "dependency": 5,
+              "weight": 183
+            }
+          }
+        ]
+      ],
+      "h2InitialProof": {
+        "prefaceHex": "505249202a20485454502f322e300d0a0d0a534d0d0a0d0a",
+        "prefaceValid": true,
+        "frames": [
+          {
+            "type": 4,
+            "typeName": "SETTINGS",
+            "flags": 0,
+            "streamId": 0,
+            "length": 24,
+            "payloadHex": "000100010000000200000000000400600000000600040000",
+            "settings": [
+              {
+                "id": 1,
+                "value": 65536
+              },
+              {
+                "id": 2,
+                "value": 0
+              },
+              {
+                "id": 4,
+                "value": 6291456
+              },
+              {
+                "id": 6,
+                "value": 262144
+              }
+            ]
+          },
+          {
+            "type": 8,
+            "typeName": "WINDOW_UPDATE",
+            "flags": 0,
+            "streamId": 0,
+            "length": 4,
+            "payloadHex": "00ef0001",
+            "windowIncrement": 15663105
+          },
+          {
+            "type": 1,
+            "typeName": "HEADERS",
+            "flags": 37,
+            "streamId": 1,
+            "length": 501,
+            "payloadHex": "80000000ff82418ff1617b2f41c83a273a1371a6de759f87049f6291a6c3796116c761507b6c2151fe10682c1389645b1d8541edb08542c80740874148b1275ad1ffb8fe6f4f61e935b4ff3f7de0fe42dbdfcfd29fce93a57858bb60ea93f9fbef07f226bf9fa53f9c473cd4154bd3d87a4bfcfdf783f90b6f7f3f408b4148b1275ad1ad49e33505023f30408d4148b1275ad1ad5d034ca7b29f07226d61634f53224092b6b9ac1c8558d520a4b6c2ad617b5a54251f01317ad9d07f66a281b0dae053fad0321aa49d13fda992a49685340c8a6adca7e28104416e277fb521aeba0bc8b1e632586d975765c53facd8f7e8cff4a506ea5531149d4ffda97a7b0f49580b6f2e05c0b814dc394761986d975765cf53ec497ca589d34d1f43aeba0c41a4c7a98f33a69a3fdf9a68fa1d75d0620d263d4c79a68fbed00177fe8d48e62b1d3cd1f46a4731581f734bf46a473158f058ebfa352398ac0ebaa6faf963e7efb4005defa1d75d0620d263d4c20d35459162f924e3aa62fdf782367efb4005dd408a4148b4a549275906497f83a8f517408a4148b4a549275a93c85f86a87dcd30d25f408a4148b4a549275ad416cf023f31408a4148b4a549275a42a13f8690e4b692d49f50929bd9abfa5242cb40d25fa523b3e94f684c9f518b2d4b70ddf45abefb4005df4086aec31ec327d785b6007d286f",
+            "priority": {
+              "exclusive": true,
+              "dependency": 0,
+              "weight": 256
+            },
+            "decodedHpack": [
+              {
+                "representation": "indexed",
+                "index": 2,
+                "reference": "static"
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 1,
+                "reference": "static",
+                "valueRawHex": "f1617b2f41c83a273a1371a6de759f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "indexed",
+                "index": 7,
+                "reference": "static"
+              },
+              {
+                "representation": "literal-without-indexing",
+                "index": 4,
+                "reference": "static",
+                "valueRawHex": "6291a6c3796116c761507b6c2151fe10682c1389645b1d8541edb08542c807",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b1275ad1ff",
+                "nameHuffman": true,
+                "valueRawHex": "fe6f4f61e935b4ff3f7de0fe42dbdfcfd29fce93a57858bb60ea93f9fbef07f226bf9fa53f9c473cd4154bd3d87a4bfcfdf783f90b6f7f3f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b1275ad1ad49e33505",
+                "nameHuffman": true,
+                "valueRawHex": "3f30",
+                "valueHuffman": false
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b1275ad1ad5d034ca7b29f",
+                "nameHuffman": true,
+                "valueRawHex": "226d61634f5322",
+                "valueHuffman": false
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "b6b9ac1c8558d520a4b6c2ad617b5a54251f",
+                "nameHuffman": true,
+                "valueRawHex": "31",
+                "valueHuffman": false
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 58,
+                "reference": "static",
+                "valueRawHex": "d07f66a281b0dae053fad0321aa49d13fda992a49685340c8a6adca7e28104416e277fb521aeba0bc8b1e632586d975765c53facd8f7e8cff4a506ea5531149d4ffda97a7b0f49580b6f2e05c0b814dc394761986d975765cf",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 19,
+                "reference": "static",
+                "valueRawHex": "497ca589d34d1f43aeba0c41a4c7a98f33a69a3fdf9a68fa1d75d0620d263d4c79a68fbed00177fe8d48e62b1d3cd1f46a4731581f734bf46a473158f058ebfa352398ac0ebaa6faf963e7efb4005defa1d75d0620d263d4c20d35459162f924e3aa62fdf782367efb4005dd",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b4a549275906497f",
+                "nameHuffman": true,
+                "valueRawHex": "a8f517",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b4a549275a93c85f",
+                "nameHuffman": true,
+                "valueRawHex": "a87dcd30d25f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b4a549275ad416cf",
+                "nameHuffman": true,
+                "valueRawHex": "3f31",
+                "valueHuffman": false
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "4148b4a549275a42a13f",
+                "nameHuffman": true,
+                "valueRawHex": "90e4b692d49f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 16,
+                "reference": "static",
+                "valueRawHex": "9bd9abfa5242cb40d25fa523b3e94f684c9f",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 17,
+                "reference": "static",
+                "valueRawHex": "2d4b70ddf45abefb4005df",
+                "valueHuffman": true
+              },
+              {
+                "representation": "literal-incremental",
+                "index": 0,
+                "reference": "literal",
+                "nameRawHex": "aec31ec327d7",
+                "nameHuffman": true,
+                "valueRawHex": "b6007d286f",
+                "valueHuffman": true
+              }
+            ]
+          }
+        ],
+        "firstHeadersStreamId": 1,
+        "firstHeadersPayloadHex": "80000000ff82418ff1617b2f41c83a273a1371a6de759f87049f6291a6c3796116c761507b6c2151fe10682c1389645b1d8541edb08542c80740874148b1275ad1ffb8fe6f4f61e935b4ff3f7de0fe42dbdfcfd29fce93a57858bb60ea93f9fbef07f226bf9fa53f9c473cd4154bd3d87a4bfcfdf783f90b6f7f3f408b4148b1275ad1ad49e33505023f30408d4148b1275ad1ad5d034ca7b29f07226d61634f53224092b6b9ac1c8558d520a4b6c2ad617b5a54251f01317ad9d07f66a281b0dae053fad0321aa49d13fda992a49685340c8a6adca7e28104416e277fb521aeba0bc8b1e632586d975765c53facd8f7e8cff4a506ea5531149d4ffda97a7b0f49580b6f2e05c0b814dc394761986d975765cf53ec497ca589d34d1f43aeba0c41a4c7a98f33a69a3fdf9a68fa1d75d0620d263d4c79a68fbed00177fe8d48e62b1d3cd1f46a4731581f734bf46a473158f058ebfa352398ac0ebaa6faf963e7efb4005defa1d75d0620d263d4c20d35459162f924e3aa62fdf782367efb4005dd408a4148b4a549275906497f83a8f517408a4148b4a549275a93c85f86a87dcd30d25f408a4148b4a549275ad416cf023f31408a4148b4a549275a42a13f8690e4b692d49f50929bd9abfa5242cb40d25fa523b3e94f684c9f518b2d4b70ddf45abefb4005df4086aec31ec327d785b6007d286f",
+        "unexpectedPreHeadersFrames": []
+      },
+      "requests": [
+        {
+          "protocol": "h2",
+          "method": "GET",
+          "target": "/matrix/subresources?case=h2-subresources-s0",
+          "headers": [
+            [":method", "GET"],
+            [":authority", "wreq.localhost:45873"],
+            [":scheme", "https"],
+            [":path", "/matrix/subresources?case=h2-subresources-s0"],
+            ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""],
+            ["sec-ch-ua-mobile", "?0"],
+            ["sec-ch-ua-platform", "\"macOS\""],
+            ["upgrade-insecure-requests", "1"],
+            [
+              "user-agent",
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            ],
+            [
+              "accept",
+              "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+            ],
+            ["sec-fetch-site", "none"],
+            ["sec-fetch-mode", "navigate"],
+            ["sec-fetch-user", "?1"],
+            ["sec-fetch-dest", "document"],
+            ["accept-encoding", "gzip, deflate, br, zstd"],
+            ["accept-language", "en-US,en;q=0.9"],
+            ["priority", "u=0, i"]
+          ],
+          "bodyLength": 0,
+          "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "protocol": "h2",
+          "method": "GET",
+          "target": "/matrix/style.css?case=h2-subresources-s0",
+          "headers": [
+            [":method", "GET"],
+            [":authority", "wreq.localhost:45873"],
+            [":scheme", "https"],
+            [":path", "/matrix/style.css?case=h2-subresources-s0"],
+            ["sec-ch-ua-platform", "\"macOS\""],
+            [
+              "user-agent",
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            ],
+            ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""],
+            ["sec-ch-ua-mobile", "?0"],
+            ["accept", "text/css,*/*;q=0.1"],
+            ["sec-fetch-site", "same-origin"],
+            ["sec-fetch-mode", "no-cors"],
+            ["sec-fetch-dest", "style"],
+            ["referer", "https://wreq.localhost:45873/matrix/subresources?case=h2-subresources-s0"],
+            ["accept-encoding", "gzip, deflate, br, zstd"],
+            ["accept-language", "en-US,en;q=0.9"],
+            ["priority", "u=0"]
+          ],
+          "bodyLength": 0,
+          "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "protocol": "h2",
+          "method": "GET",
+          "target": "/matrix/script.js?case=h2-subresources-s0",
+          "headers": [
+            [":method", "GET"],
+            [":authority", "wreq.localhost:45873"],
+            [":scheme", "https"],
+            [":path", "/matrix/script.js?case=h2-subresources-s0"],
+            ["sec-ch-ua-platform", "\"macOS\""],
+            [
+              "user-agent",
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            ],
+            ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""],
+            ["sec-ch-ua-mobile", "?0"],
+            ["accept", "*/*"],
+            ["sec-fetch-site", "same-origin"],
+            ["sec-fetch-mode", "no-cors"],
+            ["sec-fetch-dest", "script"],
+            ["referer", "https://wreq.localhost:45873/matrix/subresources?case=h2-subresources-s0"],
+            ["accept-encoding", "gzip, deflate, br, zstd"],
+            ["accept-language", "en-US,en;q=0.9"],
+            ["priority", "u=1"]
+          ],
+          "bodyLength": 0,
+          "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "protocol": "h2",
+          "method": "GET",
+          "target": "/matrix/image.png?case=h2-subresources-s0",
+          "headers": [
+            [":method", "GET"],
+            [":authority", "wreq.localhost:45873"],
+            [":scheme", "https"],
+            [":path", "/matrix/image.png?case=h2-subresources-s0"],
+            ["sec-ch-ua-platform", "\"macOS\""],
+            [
+              "user-agent",
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            ],
+            ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""],
+            ["sec-ch-ua-mobile", "?0"],
+            ["accept", "image/jxl,image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8"],
+            ["sec-fetch-site", "same-origin"],
+            ["sec-fetch-mode", "no-cors"],
+            ["sec-fetch-dest", "image"],
+            ["referer", "https://wreq.localhost:45873/matrix/subresources?case=h2-subresources-s0"],
+            ["accept-encoding", "gzip, deflate, br, zstd"],
+            ["accept-language", "en-US,en;q=0.9"],
+            ["priority", "u=2, i"]
+          ],
+          "bodyLength": 0,
+          "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "websocketUpgradeHeaders": [],
+      "websocketFrames": []
+    },
+    "tls-resumption": {
+      "actorOk": true,
+      "tlsFixedSha256": [
+        "05457aa74920cc8ef7074fd2407bd02a1722d5333d17cb1f6ffa75fc09ceb52e",
+        "7f9480a72765c3c42dba3c025b9329a56c4883bb541c28daea866ecb9bc79801"
+      ],
+      "tlsAlpn": ["http/1.1", "http/1.1"],
+      "tlsVersions": ["TLSv1.3", "TLSv1.3"],
+      "tlsRecordTypes": [[[22, 769], [20, 771]], [[22, 769], [20, 771]]],
+      "h2Frames": [[], []],
+      "requests": [
+        {
+          "protocol": "http1",
+          "method": "GET",
+          "target": "/matrix/close?phase=one&case=tls-resumption-s0",
+          "headers": [
+            ["Host", "wreq.localhost:45873"],
+            ["Connection", "keep-alive"],
+            ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""],
+            ["sec-ch-ua-mobile", "?0"],
+            ["sec-ch-ua-platform", "\"macOS\""],
+            ["Upgrade-Insecure-Requests", "1"],
+            [
+              "User-Agent",
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            ],
+            [
+              "Accept",
+              "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+            ],
+            ["Sec-Fetch-Site", "none"],
+            ["Sec-Fetch-Mode", "navigate"],
+            ["Sec-Fetch-User", "?1"],
+            ["Sec-Fetch-Dest", "document"],
+            ["Accept-Encoding", "gzip, deflate, br, zstd"],
+            ["Accept-Language", "en-US,en;q=0.9"]
+          ],
+          "bodyLength": 0,
+          "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "protocol": "http1",
+          "method": "GET",
+          "target": "/matrix/close?phase=two&case=tls-resumption-s0",
+          "headers": [
+            ["Host", "wreq.localhost:45873"],
+            ["Connection", "keep-alive"],
+            ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""],
+            ["sec-ch-ua-mobile", "?0"],
+            ["sec-ch-ua-platform", "\"macOS\""],
+            ["Upgrade-Insecure-Requests", "1"],
+            [
+              "User-Agent",
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            ],
+            [
+              "Accept",
+              "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+            ],
+            ["Sec-Fetch-Site", "none"],
+            ["Sec-Fetch-Mode", "navigate"],
+            ["Sec-Fetch-User", "?1"],
+            ["Sec-Fetch-Dest", "document"],
+            ["Accept-Encoding", "gzip, deflate, br, zstd"],
+            ["Accept-Language", "en-US,en;q=0.9"]
+          ],
+          "bodyLength": 0,
+          "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "websocketUpgradeHeaders": [],
+      "websocketFrames": []
+    },
+    "tls-hrr-navigation": {
+      "actorOk": true,
+      "tlsFixedSha256": ["05457aa74920cc8ef7074fd2407bd02a1722d5333d17cb1f6ffa75fc09ceb52e"],
+      "tlsAlpn": ["http/1.1"],
+      "tlsVersions": ["TLSv1.3"],
+      "tlsRecordTypes": [[[22, 769], [20, 771], [22, 771]]],
+      "h2Frames": [[]],
+      "requests": [
+        {
+          "protocol": "http1",
+          "method": "GET",
+          "target": "/matrix/nav?case=tls-hrr-navigation-s0",
+          "headers": [
+            ["Host", "wreq.localhost:45873"],
+            ["Connection", "keep-alive"],
+            ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""],
+            ["sec-ch-ua-mobile", "?0"],
+            ["sec-ch-ua-platform", "\"macOS\""],
+            ["Upgrade-Insecure-Requests", "1"],
+            [
+              "User-Agent",
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            ],
+            [
+              "Accept",
+              "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+            ],
+            ["Sec-Fetch-Site", "none"],
+            ["Sec-Fetch-Mode", "navigate"],
+            ["Sec-Fetch-User", "?1"],
+            ["Sec-Fetch-Dest", "document"],
+            ["Accept-Encoding", "gzip, deflate, br, zstd"],
+            ["Accept-Language", "en-US,en;q=0.9"]
+          ],
+          "bodyLength": 0,
+          "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "websocketUpgradeHeaders": [],
+      "websocketFrames": []
+    },
+    "tls-cert-compression-navigation": {
+      "actorOk": true,
+      "tlsFixedSha256": ["05457aa74920cc8ef7074fd2407bd02a1722d5333d17cb1f6ffa75fc09ceb52e"],
+      "tlsAlpn": ["http/1.1"],
+      "tlsVersions": ["TLSv1.3"],
+      "tlsRecordTypes": [[[22, 769], [20, 771]]],
+      "h2Frames": [[]],
+      "requests": [
+        {
+          "protocol": "http1",
+          "method": "GET",
+          "target": "/matrix/nav?case=tls-cert-compression-navigation-s0",
+          "headers": [
+            ["Host", "wreq.localhost:45873"],
+            ["Connection", "keep-alive"],
+            ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""],
+            ["sec-ch-ua-mobile", "?0"],
+            ["sec-ch-ua-platform", "\"macOS\""],
+            ["Upgrade-Insecure-Requests", "1"],
+            [
+              "User-Agent",
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            ],
+            [
+              "Accept",
+              "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+            ],
+            ["Sec-Fetch-Site", "none"],
+            ["Sec-Fetch-Mode", "navigate"],
+            ["Sec-Fetch-User", "?1"],
+            ["Sec-Fetch-Dest", "document"],
+            ["Accept-Encoding", "gzip, deflate, br, zstd"],
+            ["Accept-Language", "en-US,en;q=0.9"]
+          ],
+          "bodyLength": 0,
+          "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "websocketUpgradeHeaders": [],
+      "websocketFrames": []
+    },
+    "tls12-navigation": {
+      "actorOk": true,
+      "tlsFixedSha256": ["05457aa74920cc8ef7074fd2407bd02a1722d5333d17cb1f6ffa75fc09ceb52e"],
+      "tlsAlpn": ["http/1.1"],
+      "tlsVersions": ["TLSv1.2"],
+      "tlsRecordTypes": [[[22, 769], [22, 771], [20, 771], [22, 771]]],
+      "h2Frames": [[]],
+      "requests": [
+        {
+          "protocol": "http1",
+          "method": "GET",
+          "target": "/matrix/nav?case=tls12-navigation-s0",
+          "headers": [
+            ["Host", "wreq.localhost:45873"],
+            ["Connection", "keep-alive"],
+            ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""],
+            ["sec-ch-ua-mobile", "?0"],
+            ["sec-ch-ua-platform", "\"macOS\""],
+            ["Upgrade-Insecure-Requests", "1"],
+            [
+              "User-Agent",
+              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+            ],
+            [
+              "Accept",
+              "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+            ],
+            ["Sec-Fetch-Site", "none"],
+            ["Sec-Fetch-Mode", "navigate"],
+            ["Sec-Fetch-User", "?1"],
+            ["Sec-Fetch-Dest", "document"],
+            ["Accept-Encoding", "gzip, deflate, br, zstd"],
+            ["Accept-Language", "en-US,en;q=0.9"]
+          ],
+          "bodyLength": 0,
+          "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "websocketUpgradeHeaders": [],
+      "websocketFrames": []
+    }
+  },
+  "tlsDistribution": {
+    "fixedSha256": "54e259a5991fb868351fdf857e682af4aedd9f2ff86dc894a50201458ea43c96",
+    "allFixedEqual": true,
+    "extensionOrderUnique": 8,
+    "greasePositions": [
+      {
+        "cipher": [0],
+        "extensions": [0, 18]
+      },
+      {
+        "cipher": [0],
+        "extensions": [0, 18]
+      },
+      {
+        "cipher": [0],
+        "extensions": [0, 18]
+      },
+      {
+        "cipher": [0],
+        "extensions": [0, 18]
+      },
+      {
+        "cipher": [0],
+        "extensions": [0, 18]
+      },
+      {
+        "cipher": [0],
+        "extensions": [0, 18]
+      },
+      {
+        "cipher": [0],
+        "extensions": [0, 18]
+      },
+      {
+        "cipher": [0],
+        "extensions": [0, 18]
+      }
+    ],
+    "keyShareShapes": ["[[\"GREASE\",1],[\"0x11ec\",1216],[\"0x001d\",32]]"]
+  }
+}
