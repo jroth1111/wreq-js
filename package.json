@@ -24,6 +24,7 @@
     "prepublish:napi": "napi pre-publish --no-gh-release --skip-optional-publish",
     "test": "npm run test:run",
     "test:run": "tsx src/test/run-with-local-server.ts",
+    "test:bun-package": "node scripts/smoke-bun-package.mjs",
     "test:build": "npm run build && npm run test:run",
     "test:coverage": "npm run test:coverage:run",
     "test:coverage:run": "c8 --reporter=html --reporter=text --reporter=lcov tsx src/test/run-with-local-server.ts",
@@ -44,7 +45,13 @@
     "ci:biome": "biome ci .",
     "docs:install": "npm --prefix docs install",
     "docs:dev": "npm --prefix docs run dev",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test:differential": "tsx scripts/differential/run.ts --samples 20 --oracle",
+    "test:differential:smoke": "tsx scripts/differential/run.ts --samples 4",
+    "test:differential:certcomp-positive": "node --import tsx scripts/differential/certcomp-positive.ts",
+    "test:differential:regression": "tsx scripts/differential/regression.ts",
+    "test:differential:mitm": "tsx scripts/differential/mitm-oracle.ts",
+    "test:differential:packet": "node --import tsx scripts/differential/packet-capture.ts"
   },
   "keywords": [
     "cloudflare",
@@ -118,5 +125,8 @@
       "aarch64-pc-windows-msvc",
       "aarch64-linux-android"
     ]
+  },
+  "dependencies": {
+    "tldts": "7.6.4"
   }
 }

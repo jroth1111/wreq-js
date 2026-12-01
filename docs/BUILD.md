@@ -55,6 +55,16 @@ npm test
 
 Runs the test runner, starts a local test server, and executes the test suite.
 
+With Bun installed, verify the packed JavaScript export and the separate native binding in a
+temporary consumer directory after `npm run build`:
+
+```bash
+WREQ_PLATFORM_ARCH=darwin-arm64 npm run test:bun-package
+```
+
+Use `linux-x64-gnu` to run it manually on x64 glibc Linux. CI runs this smoke test on macOS ARM64. It sends
+requests only to a loopback server and does not publish either package.
+
 ## Packaging and Release
 
 The published `wreq-js` package contains only `dist/`. Each native addon ships in its own

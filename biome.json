@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": false,
-    "includes": ["**", "!src/generated-types.ts", "!npm"]
+    "includes": ["**", "!src/generated-types.ts", "!npm", "!rust/vendor", "!docs/fingerprint-reference/*.json"]
   },
   "formatter": {
     "enabled": true,

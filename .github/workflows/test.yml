@@ -266,6 +266,18 @@ jobs:
         if: matrix.os == 'ubuntu-24.04' && matrix.node-version == 24 && matrix.arch == 'x64'
         run: npm exec -- c8 --reporter=text-summary --reporter=lcov -- tsx src/test/run-with-local-server.ts
 
+      - name: Set up Bun
+        if: matrix.node-version == 24 && matrix.platform-arch == 'darwin-arm64'
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.4'
+
+      - name: Exercise packed Bun export
+        if: matrix.node-version == 24 && matrix.platform-arch == 'darwin-arm64'
+        env:
+          WREQ_PLATFORM_ARCH: ${{ matrix.platform-arch }}
+        run: npm run test:bun-package
+
       - name: Upload coverage
         if: matrix.os == 'ubuntu-24.04' && matrix.node-version == 24 && matrix.arch == 'x64'
         uses: actions/upload-artifact@v7

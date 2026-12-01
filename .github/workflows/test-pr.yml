@@ -161,6 +161,25 @@ jobs:
       - name: Run tests
         run: npm exec -- tsx src/test/run-with-local-server.ts
 
+      - name: Run differential regression fixtures
+        # These fixtures compare the native transport against checked-in normalized
+        # wire baselines and do not require real Chrome. The full real-Chrome
+        # differential harness is scripts/differential/run.ts (test:differential).
+        if: matrix.platform-arch == 'darwin-arm64'
+        run: npm exec -- tsx scripts/differential/regression.ts
+
+      - name: Set up Bun
+        if: matrix.node-version == 24 && matrix.platform-arch == 'darwin-arm64'
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.4'
+
+      - name: Exercise packed Bun export
+        if: matrix.node-version == 24 && matrix.platform-arch == 'darwin-arm64'
+        env:
+          WREQ_PLATFORM_ARCH: ${{ matrix.platform-arch }}
+        run: npm run test:bun-package
+
   lint:
     name: Lint
     runs-on: ubuntu-26.04
