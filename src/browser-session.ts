@@ -268,22 +268,21 @@ function storeBrowserCacheEntry(
 }
 
 /**
- * The native `getCookies` collapses same-name cookies into one entry, so it only
- * says which names apply. Every stored cookie of those names is re-filtered here
- * by path, scheme and expiry, then ordered longest path first as RFC 6265 requires.
- * Host scoping is not exported for host-only cookies, so those cannot be told apart
- * by host.
+ * A jar-wide export cannot distinguish two host-only cookies by host.
+ * Only the URL-scoped result authorizes a value. Native sessions select
+ * all applicable paths in the jar itself at dispatch.
  */
 function browserCookiesFor(session: BrowserSession, url: string | URL) {
   if (!session.getCookies) return [];
   const target = new URL(String(url));
   const applicable = session.getCookies(target);
+  if (session.contextualCookieStore) return Object.entries(applicable).map(([name, value]) => ({ name, value }));
   const stored = session.getAllCookies?.() ?? [];
   const now = Date.now();
   const out: { name: string; value: string; sameSite?: "lax" | "strict" | "none"; path?: string }[] = [];
   for (const [name, value] of Object.entries(applicable)) {
     const candidates = stored.filter((cookie) => {
-      if (cookie.name !== name) return false;
+      if (cookie.name !== name || cookie.value !== value) return false;
       if (cookie.secure === true && target.protocol !== "https:") return false;
       if (cookie.expiresAtMs !== undefined && cookie.expiresAtMs <= now) return false;
       const path = cookie.path ?? "/";
@@ -297,7 +296,7 @@ function browserCookiesFor(session: BrowserSession, url: string | URL) {
       continue;
     }
     candidates.sort((a, b) => (b.path ?? "/").length - (a.path ?? "/").length);
-    for (const cookie of candidates) {
+    for (const cookie of candidates.slice(0, 1)) {
       out.push({
         name,
         value: cookie.value,
@@ -670,7 +669,7 @@ export async function browserFetch(
       }
       const timeout = remainingTimeout();
       // Native cross-site filtering must govern storage as well as sending.
-      const nativeCrossSite = session.contextualCookieStore && composed.state.site === "cross-site";
+      const native = session.contextualCookieStore;
       const omit = kind === "fetch" && !fetchSendsCredentials(composed.state, credentials);
       const hasComposedCookie = composed.headers.some(([name]) => name.toLowerCase() === "cookie");
       // A session that cannot report its jar is assumed to hold cookies, so the
@@ -682,7 +681,8 @@ export async function browserFetch(
       let cookiePolicy: BrowserTransportInit["cookiePolicy"] =
         !hasComposedCookie && jarCanSendCookies ? "omit" : undefined;
       if (omit) cookiePolicy = "omit";
-      else if (nativeCrossSite) {
+      else if (native && composed.state.site !== "cross-site") cookiePolicy = "same-site";
+      else if (native) {
         cookiePolicy =
           kind !== "navigate"
             ? "cross-site"
@@ -695,9 +695,7 @@ export async function browserFetch(
         response = await session.fetch(composed.url, {
           method: composed.method,
           headers:
-            nativeCrossSite || omit
-              ? composed.headers.filter(([name]) => name.toLowerCase() !== "cookie")
-              : composed.headers,
+            native || omit ? composed.headers.filter(([name]) => name.toLowerCase() !== "cookie") : composed.headers,
           ...(composed.state.bodyLength !== undefined && encoded.bytes !== undefined && { body: encoded.bytes }),
           redirect: "manual",
           disableDefaultHeaders: true,

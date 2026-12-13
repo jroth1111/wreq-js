@@ -67,6 +67,7 @@ it("only replays eligible complete reads and never suppresses writes", async () 
       res.statusCode = c.status;
       if (c.header) res.setHeader(c.header, c.value);
     }
+    if (req.url === "/scoped") return res.end(req.headers.cookie);
     res.end(req.headers.cookie ? "cookie" : req.method);
   });
   server.listen(0, "127.0.0.1");
@@ -118,6 +119,11 @@ it("only replays eligible complete reads and never suppresses writes", async () 
     session.setCookie("example", "1", `${initiator}/`);
     assert.deepEqual(await read("cookie", "GET", "include"), ["network", "cookie"]);
     assert.deepEqual(await read("cookie"), ["network", "GET"]);
+    await session.clearCookies();
+    session.setCookie("sid", "local", initiator);
+    session.setCookie("sid", "unrelated", "http://other.test/");
+    assert.deepEqual(await read("scoped", "GET", "include"), ["network", "sid=local"]);
+    assert.deepEqual(await read("scoped"), ["network", ""]);
   } finally {
     await session.close();
     server.close();
