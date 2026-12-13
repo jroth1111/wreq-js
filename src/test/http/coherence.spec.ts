@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { it } from "node:test";
 import { composeBrowserRequest, composeRedirectHop, redirectRequestState } from "../../browser-request.js";
-import { browserFetch, createSession, getEmulationHeaders } from "../../wreq-js.js";
+import { Session, browserFetch, createSession, fetch as rawFetch, getEmulationHeaders } from "../../wreq-js.js";
 
 const cases = JSON.parse(readFileSync(new URL("../coherence-v1.json", import.meta.url), "utf8"));
 const profileHeaders = getEmulationHeaders("chrome_149", "macos").toTuples();
@@ -41,6 +41,8 @@ it("explicit session ownership survives rejected duplicates and ends on disposal
   const first = await createSession(config);
   try {
     first.setCookie("fixture", "A", cases.from);
+    assert.throws(() => Reflect.construct(Session, [first.id, first.getDefaults()]), /createSession/);
+    assert.equal(Reflect.set(first, "id", "another-owner"), false);
     await assert.rejects(createSession(config), /already active/);
     assert.equal(first.getCookies(cases.from).fixture, "A");
   } finally {
@@ -115,6 +117,15 @@ it("only replays eligible complete reads and never suppresses writes", async () 
     assert.deepEqual(await read("write"), ["network", "GET"]);
     assert.deepEqual(calls, ["GET", "POST", "GET"]);
     await (await session.fetch(`${initiator}/write`, { method: "POST", body: "direct" })).text();
+    assert.deepEqual(await read("write"), ["network", "GET"]);
+    await (
+      await rawFetch(`${initiator}/write`, {
+        sessionId: session.id,
+        cookieMode: "session",
+        method: "POST",
+        body: "by-id",
+      })
+    ).text();
     assert.deepEqual(await read("write"), ["network", "GET"]);
     session.setCookie("example", "1", `${initiator}/`);
     assert.deepEqual(await read("cookie", "GET", "include"), ["network", "cookie"]);

@@ -1296,22 +1296,28 @@ export class Transport {
   }
 }
 
+const sessionOwner = Symbol("session owner");
+const activeSessions = new Map<string, WeakRef<Session>>();
+
 export class Session implements SessionHandle {
   readonly id: string;
-  private disposed = false;
+  #disposed = false;
   private readonly defaults: SessionDefaults;
 
-  constructor(id: string, defaults: SessionDefaults) {
+  constructor(id: string, defaults: SessionDefaults, owner: typeof sessionOwner) {
+    if (owner !== sessionOwner) throw new RequestError("Use createSession() to acquire a session");
     this.id = id;
+    Object.defineProperty(this, "id", { writable: false, configurable: false });
     this.defaults = defaults;
+    activeSessions.set(id, new WeakRef(this));
   }
 
   get closed(): boolean {
-    return this.disposed;
+    return this.#disposed;
   }
 
   private ensureActive(): void {
-    if (this.disposed) {
+    if (this.#disposed) {
       throw new RequestError("Session has been closed");
     }
   }
@@ -1488,11 +1494,12 @@ export class Session implements SessionHandle {
   }
 
   async close(): Promise<void> {
-    if (this.disposed) {
+    if (this.#disposed) {
       return;
     }
 
-    this.disposed = true;
+    this.#disposed = true;
+    activeSessions.delete(this.id);
     const transportId = this.defaults.transportId;
     const ownsTransport = this.defaults.ownsTransport;
 
@@ -2901,16 +2908,20 @@ export async function fetch(input: string | URL | Request, init?: WreqRequestIni
     requestOptions.headers = headerTuples;
   }
 
+  // Capture the owner before dispatch: the same identifier can be reopened
+  // while an older response is still in flight.
+  const owner =
+    config.session ?? (config.sessionId ? activeSessions.get(sessionContext.sessionId)?.deref() : undefined);
   const response = await dispatchRequest(requestOptions, url, config.signal ?? null);
-  if (config.session) {
+  if (owner) {
     if (response.rawHeaders.some(([name]) => name.toLowerCase() === "set-cookie")) {
-      invalidateBrowserState(config.session);
+      invalidateBrowserState(owner);
     } else if (
       !["GET", "HEAD", "OPTIONS"].includes(method.toUpperCase()) &&
       response.status >= 200 &&
       response.status < 400
     ) {
-      invalidateBrowserResponses(config.session);
+      invalidateBrowserResponses(owner);
     }
   }
   return response;
@@ -3002,7 +3013,7 @@ export async function createSession(options?: CreateSessionOptions): Promise<Ses
   defaults.transportId = transportId;
   defaults.ownsTransport = true;
 
-  return new Session(createdId, defaults);
+  return new Session(createdId, defaults, sessionOwner);
 }
 
 export async function withSession<T>(
