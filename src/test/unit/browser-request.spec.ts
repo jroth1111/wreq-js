@@ -616,6 +616,7 @@ describe("browserFetch write safety", () => {
     );
     assert.equal(second.status, 200);
     assert.equal(Buffer.from(await second.response.arrayBuffer()).toString(), "cached-body");
+    assert.equal(second.source, "revalidated");
   });
 
   it("serves a fresh cacheable response without another network request", async () => {
@@ -635,6 +636,48 @@ describe("browserFetch write safety", () => {
     assert.equal(second.status, 200);
     assert.equal(Buffer.from(await second.response.arrayBuffer()).toString(), "fresh-body");
     assert.equal(calls.length, 1);
+  });
+
+  it("does not attach cached read validators to a write", async () => {
+    const { session, calls } = stub(() =>
+      response(200, [
+        ["etag", '"v1"'],
+        ["cache-control", "no-cache"],
+      ]),
+    );
+    const url = "https://app.a.test/api";
+    const first = await browserFetch(session, url, { ...options, method: "GET", body: null });
+    await first.response.arrayBuffer();
+    await browserFetch(session, url, options);
+    assert.equal(calls[1]?.method, "POST");
+    assert.equal(
+      calls[1]?.headers.some(([name]) => name.toLowerCase().startsWith("if-")),
+      false,
+    );
+  });
+
+  it("propagates revalidated metadata and never joins a mismatched validator to a body", async () => {
+    const url = "https://app.a.test/api";
+    const init = { ...options, method: "GET", body: null };
+    const { session, calls } = stub((call) =>
+      call === 1
+        ? response(200, [
+            ["etag", '"v1"'],
+            ["cache-control", "no-cache"],
+          ])
+        : response(304, [
+            ["etag", call === 2 ? '"v1"' : '"v2"'],
+            ["cache-control", "max-age=0"],
+          ]),
+    );
+    const first = await browserFetch(session, url, init);
+    await first.response.arrayBuffer();
+    const next = await browserFetch(session, url, init);
+    assert.equal(value(next.rawHeaders, "cache-control"), "max-age=0");
+    const mismatch = await browserFetch(session, url, init);
+    assert.equal(mismatch.status, 304);
+    assert.equal(mismatch.source, "network");
+    assert.equal(calls.length, 3);
   });
 
   it("refuses a write-resending 307 by default and follows it when told to", async () => {

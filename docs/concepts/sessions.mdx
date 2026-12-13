@@ -17,6 +17,16 @@ For multi-step flows (like login sequences), use **sessions** to persist state.
 
 ## Creating a session
 
+An explicit session owns its cookie jar until you close it. Creating another
+session with the same active `sessionId` fails. After close, that ID creates a
+fresh jar. Use `withSession` when possible to guarantee cleanup.
+
+`browserFetch` reports `source` as `network`, `cache`, or `revalidated`.
+`configuredProfile` describes the session's configured Chromium version,
+platform and mobile flag when available, not a measurement of the connection.
+Only complete, eligible reads can be served from this session-local cache.
+Requests with cookies, varying responses and redirected exchanges bypass reuse.
+
 ```typescript
 import { createSession } from 'wreq-js';
 

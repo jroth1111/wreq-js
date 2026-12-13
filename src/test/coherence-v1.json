@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "deadline": {"budgetMs":100,"firstHopMs":60,"remainingMs":40},
+  "lifecycle": {"cancelAfterStart":true,"freshOwnerCookies":{}},
+  "sequences": [{"methods":["GET","POST","GET"],"dispatches":3},{"methods":["GET","GET"],"dispatches":1}],
+  "from": "https://app.a.test/api",
+  "redirects": [
+    {"to":"https://app.a.test/new","keepAuthorization":true},
+    {"to":"https://app.a.test:443/new","keepAuthorization":true},
+    {"to":"https://app.a.test:8443/new","keepAuthorization":false},
+    {"to":"https://cdn.a.test/new","keepAuthorization":false}
+  ],
+  "writeRefusals": [307, 308],
+  "cacheExclusions": [
+    {"method":"GET","status":200,"header":"Content-Range","value":"bytes 0-2/5"},
+    {"method":"GET","status":200,"header":"Cache-Control","value":"private"},
+    {"method":"HEAD","status":200},
+    {"method":"GET","status":206},
+    {"method":"GET","status":200,"header":"Vary","value":"Cookie"},
+    {"method":"GET","status":200,"header":"Cache-Control","value":"no-store"}
+  ]
+}

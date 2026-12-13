@@ -27,6 +27,7 @@ import {
   checkChromeIdentity,
   composeBrowserRequest,
   composeRedirectHop,
+  fetchSendsCredentials,
   isRedirectStatus,
   isUnsafeMethod,
   redirectRequestState,
@@ -37,6 +38,7 @@ export const DEFAULT_REQUEST_TIMEOUT_MS = 300_000;
 
 /** The slice of {@link import("./wreq-js.js").Session} browserFetch needs. */
 export interface BrowserSession {
+  readonly contextualCookieStore?: boolean;
   readonly defaultRequestTimeout?: number;
   getConfiguredProfileHeaders?(): Iterable<readonly [string, string]> | undefined;
   getCookies?(url: string | URL): Record<string, string>;
@@ -104,6 +106,8 @@ export interface BrowserFetchOptions {
 }
 
 export interface BrowserFetchResult {
+  source: "network" | "cache" | "revalidated";
+  configuredProfile: ReturnType<typeof checkChromeIdentity> | null;
   status: number;
   url: string;
   redirects: number;
@@ -120,6 +124,7 @@ const DEFAULT_PREFLIGHT_MAX_AGE_S = 5;
 const MAX_PREFLIGHT_AGE_S = 7200;
 const preflightCaches = new WeakMap<BrowserSession, Map<string, PreflightEntry>>();
 interface BrowserHttpCacheEntry {
+  variant: string;
   etag?: string;
   lastModified?: string;
   cacheControl: string;
@@ -131,6 +136,15 @@ interface BrowserHttpCacheEntry {
 }
 
 const httpCaches = new WeakMap<BrowserSession, Map<string, BrowserHttpCacheEntry>>();
+
+export function invalidateBrowserState(session: BrowserSession): void {
+  httpCaches.delete(session);
+  preflightCaches.delete(session);
+}
+
+export function invalidateBrowserResponses(session: BrowserSession): void {
+  httpCaches.delete(session);
+}
 
 function browserHttpCache(session: BrowserSession): Map<string, BrowserHttpCacheEntry> {
   const cache = httpCaches.get(session) ?? new Map<string, BrowserHttpCacheEntry>();
@@ -147,8 +161,20 @@ function cacheKey(url: string | URL): string {
 function cacheControlDirectives(value: string): Map<string, string | true> {
   const directives = new Map<string, string | true>();
   for (const part of value.split(",")) {
-    const [rawName, rawValue] = part.trim().split("=", 2);
-    if (rawName) directives.set(rawName.toLowerCase(), rawValue?.replace(/^"|"$/g, "") ?? true);
+    const [rawName, rawValue, extra] = part.trim().split("=");
+    const name = rawName?.trim().toLowerCase();
+    if (!name) continue;
+    const value = rawValue?.trim().replace(/^"(.*)"$/, "$1");
+    if (
+      name === "max-age" &&
+      (directives.has(name) ||
+        extra !== undefined ||
+        !/^\d+$/.test(value ?? "") ||
+        !Number.isSafeInteger(Number(value)))
+    ) {
+      directives.set("no-store", true);
+    }
+    directives.set(name, value ?? true);
   }
   return directives;
 }
@@ -164,7 +190,7 @@ function cacheValidationFor(
       ...(entry.etag ? { etag: entry.etag } : {}),
       ...(entry.lastModified ? { lastModified: entry.lastModified } : {}),
     };
-  const maxAge = directives.get("s-maxage") ?? directives.get("max-age");
+  const maxAge = directives.get("max-age");
   if (typeof maxAge === "string" && Number.isFinite(Number(maxAge))) {
     if (entry.storedAt + Number(maxAge) * 1000 <= now || directives.has("must-revalidate")) {
       return {
@@ -179,7 +205,7 @@ function cacheValidationFor(
 function cacheEntryFresh(entry: BrowserHttpCacheEntry, now: number): boolean {
   const directives = cacheControlDirectives(entry.cacheControl);
   if (directives.has("no-cache") || directives.has("must-revalidate")) return false;
-  const maxAge = directives.get("s-maxage") ?? directives.get("max-age");
+  const maxAge = directives.get("max-age");
   if (typeof maxAge !== "string" || !Number.isFinite(Number(maxAge))) return false;
   return entry.storedAt + Number(maxAge) * 1000 > now;
 }
@@ -197,15 +223,21 @@ function cachedTransportResponse(entry: BrowserHttpCacheEntry): BrowserTransport
   };
 }
 
+function reusableResponse(response: BrowserTransportResponse): boolean {
+  if (response.rawHeaders.some(([name]) => /^(vary|age|pragma|set-cookie2?|content-range)$/i.test(name))) return false;
+  if (headerValues(response, "content-type").some((v) => /^multipart\/byteranges/i.test(v))) return false;
+  const directives = cacheControlDirectives(headerValues(response, "cache-control").join(","));
+  return !directives.has("no-store") && !directives.has("private");
+}
+
 function storeBrowserCacheEntry(
   session: BrowserSession,
-  method: string,
+  variant: string,
   url: string,
   response: BrowserTransportResponse,
   now: number,
 ): BrowserHttpCacheEntry | undefined {
-  if (!["GET", "HEAD"].includes(method.toUpperCase())) return undefined;
-  if (![200, 203, 204, 206, 300, 301, 308, 404, 405, 410, 414, 501].includes(response.status)) return undefined;
+  if (response.status !== 200 || !reusableResponse(response)) return undefined;
   const cacheControl = headerValues(response, "cache-control").join(",");
   const directives = cacheControlDirectives(cacheControl);
   if (directives.has("no-store")) return undefined;
@@ -213,6 +245,7 @@ function storeBrowserCacheEntry(
   const lastModified = headerValues(response, "last-modified")[0];
   if (etag === undefined && lastModified === undefined) return undefined;
   const entry: BrowserHttpCacheEntry = {
+    variant,
     ...(etag !== undefined ? { etag } : {}),
     ...(lastModified !== undefined ? { lastModified } : {}),
     cacheControl,
@@ -226,7 +259,7 @@ function storeBrowserCacheEntry(
   let bodyPromise: Promise<ArrayBuffer> | undefined;
   response.arrayBuffer = () => {
     bodyPromise ??= readBody().then((body) => {
-      entry.body = body;
+      entry.body = body.slice(0);
       return body;
     });
     return bodyPromise;
@@ -298,6 +331,8 @@ function fetchResult(
   response: BrowserTransportResponse,
   cors: boolean,
   credentials: FetchCredentials,
+  configuredProfile: BrowserFetchResult["configuredProfile"],
+  source: BrowserFetchResult["source"] = "network",
 ): BrowserFetchResult {
   const rawHeaders: HeaderPair[] = [];
   const names = splitList(headerValues(response, "access-control-expose-headers"));
@@ -311,6 +346,8 @@ function fetchResult(
     if (!cors || wildcard || CORS_RESPONSE_HEADERS.has(lower) || exposed.has(lower)) rawHeaders.push([name, value]);
   }
   return {
+    source,
+    configuredProfile,
     status: response.status,
     url: composed.url,
     redirects: composed.state.hop,
@@ -501,6 +538,7 @@ export async function browserFetch(
     throw new BrowserRequestError("invalid-request", "timeout must be finite and non-negative");
   }
   const deadline = timeout === 0 ? Infinity : clock() + timeout;
+  options.signal?.throwIfAborted();
   const remainingTimeout = () => {
     if (deadline === Infinity) return 0;
     const remaining = deadline - clock();
@@ -526,11 +564,13 @@ export async function browserFetch(
   const authorForFetch = kind === "fetch" ? encoded.headers : [];
   const profileHeaders = [...options.profileHeaders];
   const configured = session.getConfiguredProfileHeaders?.();
+  let configuredProfile: BrowserFetchResult["configuredProfile"] = null;
   if (configured !== undefined) {
     const asIdentity = (headers: Iterable<readonly [string, string]>) =>
       checkChromeIdentity(new Map([...headers].map(([key, value]) => [key.toLowerCase(), value])));
     const requested = asIdentity(profileHeaders);
     const expected = asIdentity(configured);
+    configuredProfile = expected;
     if (
       requested.major !== expected.major ||
       requested.platform !== expected.platform ||
@@ -553,9 +593,31 @@ export async function browserFetch(
   };
 
   const method = options.method ?? (encoded.bytes === undefined ? "GET" : "POST");
+  const cookies = browserCookiesFor(session, url);
+  const cache = browserHttpCache(session);
+  const eligible =
+    method.toUpperCase() === "GET" &&
+    !options.reload &&
+    !cookies.length &&
+    (options.initiator === undefined || new URL(options.initiator).origin === new URL(url).origin) &&
+    author.every(([name]) => /^(accept|accept-language|content-type)$/i.test(name));
+  const variant = eligible
+    ? JSON.stringify([
+        kind,
+        credentials,
+        options.initiator,
+        author,
+        profileHeaders,
+        options.storageAccess,
+        options.userActivated,
+      ])
+    : "";
+  const candidate = eligible ? cache.get(cacheKey(url)) : undefined;
+  const cached = candidate?.variant === variant && candidate.body !== undefined ? candidate : undefined;
+  const validation = cacheValidationFor(cached, clock());
   let composed: ComposedRequest = composeBrowserRequest({
     ...baseContext,
-    cookies: browserCookiesFor(session, url),
+    cookies,
     kind,
     url,
     method,
@@ -564,7 +626,7 @@ export async function browserFetch(
     ...(options.reload !== undefined && { reload: options.reload }),
     ...(kind === "navigate" && contentType !== undefined && { contentType }),
     ...(encoded.bytes !== undefined && { bodyLength: encoded.bytes.byteLength }),
-    cacheValidation: cacheValidationFor(browserHttpCache(session).get(cacheKey(url)), clock()),
+    cacheValidation: validation,
   });
 
   const initialComposed = composed;
@@ -585,28 +647,31 @@ export async function browserFetch(
       ) {
         throw new BrowserRequestError("mixed-content-blocked", "HTTPS documents cannot fetch insecure HTTP resources");
       }
-      const activeCacheEntry = browserHttpCache(session).get(cacheKey(composed.url));
+      options.signal?.throwIfAborted();
+      const activeCacheEntry = composed.state.hop === 0 && httpCaches.get(session) === cache ? cached : undefined;
       if (
         activeCacheEntry?.body !== undefined &&
         cacheEntryFresh(activeCacheEntry, clock()) &&
         composed.preflight === undefined
       ) {
+        remainingTimeout();
         return fetchResult(
           composed,
           cachedTransportResponse(activeCacheEntry),
           kind === "fetch" &&
             (composed.state.taintedOrigin || composed.state.initiatorOrigin !== composed.state.url.origin),
           credentials,
+          configuredProfile,
+          "cache",
         );
       }
       if (composed.preflight !== undefined) {
         await runPreflight(session, composed.preflight, credentials, options, clock, remainingTimeout);
       }
       const timeout = remainingTimeout();
-      // browserFetch owns Cookie placement and SameSite filtering. Once a Cookie
-      // header is present the native jar leaves it alone; when it is absent we
-      // suppress jar insertion entirely so credentials=omit and cross-site rules
-      // cannot reintroduce it at the wrong wire position.
+      // Native cross-site filtering must govern storage as well as sending.
+      const nativeCrossSite = session.contextualCookieStore && composed.state.site === "cross-site";
+      const omit = kind === "fetch" && !fetchSendsCredentials(composed.state, credentials);
       const hasComposedCookie = composed.headers.some(([name]) => name.toLowerCase() === "cookie");
       // A session that cannot report its jar is assumed to hold cookies, so the
       // native layer is still told not to attach any.
@@ -614,13 +679,25 @@ export async function browserFetch(
         session.getCookies === undefined || Object.keys(session.getCookies(composed.url)).length > 0;
       // The native layer rejects cookiePolicy alongside an explicit Cookie header, so
       // the policy is only sent when no Cookie header was composed.
-      const cookiePolicy: BrowserTransportInit["cookiePolicy"] =
+      let cookiePolicy: BrowserTransportInit["cookiePolicy"] =
         !hasComposedCookie && jarCanSendCookies ? "omit" : undefined;
+      if (omit) cookiePolicy = "omit";
+      else if (nativeCrossSite) {
+        cookiePolicy =
+          kind !== "navigate"
+            ? "cross-site"
+            : composed.method === "GET"
+              ? "cross-site-navigation-get"
+              : "cross-site-navigation";
+      }
       let response: BrowserTransportResponse;
       try {
         response = await session.fetch(composed.url, {
           method: composed.method,
-          headers: composed.headers,
+          headers:
+            nativeCrossSite || omit
+              ? composed.headers.filter(([name]) => name.toLowerCase() !== "cookie")
+              : composed.headers,
           ...(composed.state.bodyLength !== undefined && encoded.bytes !== undefined && { body: encoded.bytes }),
           redirect: "manual",
           disableDefaultHeaders: true,
@@ -633,6 +710,9 @@ export async function browserFetch(
         throw classifyTransportFailure(error, composed.method, writeSent);
       }
       receivedResponse = true;
+      if (headerValues(response, "set-cookie").length) invalidateBrowserState(session);
+      else if (isUnsafeMethod(composed.method) && response.status >= 200 && response.status < 400)
+        invalidateBrowserResponses(session);
       if (isUnsafeMethod(composed.method)) writeSent = true;
 
       const cors =
@@ -647,17 +727,55 @@ export async function browserFetch(
         }
       }
 
-      if (response.status === 304 && activeCacheEntry?.body !== undefined) {
+      if (
+        response.status === 304 &&
+        validation &&
+        activeCacheEntry?.body !== undefined &&
+        cache.get(cacheKey(composed.url)) === activeCacheEntry &&
+        httpCaches.get(session) === cache
+      ) {
+        const tag = headerValues(response, "etag")[0];
+        if (tag && activeCacheEntry.etag && tag !== activeCacheEntry.etag) {
+          cache.delete(cacheKey(composed.url));
+          return fetchResult(composed, response, cors, credentials, configuredProfile);
+        }
         await discardBody(response);
+        if (!reusableResponse(response)) cache.delete(cacheKey(composed.url));
+        const updates = response.rawHeaders.filter(([name]) =>
+          /^(cache-control|etag|expires|last-modified|date|vary|age)$/i.test(name),
+        );
+        const changed = new Set(updates.map(([name]) => name.toLowerCase()));
+        activeCacheEntry.rawHeaders = activeCacheEntry.rawHeaders.filter(([name]) => !changed.has(name.toLowerCase()));
+        for (const [name, value] of updates) activeCacheEntry.rawHeaders.push([name, value]);
+        if (tag) activeCacheEntry.etag = tag;
+        const modified = headerValues(response, "last-modified")[0];
+        if (modified) activeCacheEntry.lastModified = modified;
         const responseCacheControl = headerValues(response, "cache-control").join(",");
         if (responseCacheControl !== "") activeCacheEntry.cacheControl = responseCacheControl;
         activeCacheEntry.storedAt = clock();
-        return fetchResult(composed, cachedTransportResponse(activeCacheEntry), cors, credentials);
+        return fetchResult(
+          composed,
+          cachedTransportResponse(activeCacheEntry),
+          cors,
+          credentials,
+          configuredProfile,
+          "revalidated",
+        );
       }
 
+      if (
+        composed.state.hop === 0 &&
+        composed.method === "GET" &&
+        (options.reload || isRedirectStatus(response.status))
+      ) {
+        cache.delete(cacheKey(composed.url));
+      }
       if (!isRedirectStatus(response.status)) {
-        storeBrowserCacheEntry(session, composed.method, composed.url, response, clock());
-        return fetchResult(composed, response, cors, credentials);
+        if (eligible && composed.state.hop === 0 && httpCaches.get(session) === cache) {
+          cache.delete(cacheKey(composed.url));
+          storeBrowserCacheEntry(session, variant, composed.url, response, clock());
+        }
+        return fetchResult(composed, response, cors, credentials, configuredProfile);
       }
 
       let decision: ReturnType<typeof redirectRequestState>;
@@ -678,13 +796,12 @@ export async function browserFetch(
         throw error;
       }
       if (decision.action === "stop") {
-        return fetchResult(composed, response, cors, credentials);
+        return fetchResult(composed, response, cors, credentials, configuredProfile);
       }
       await discardBody(response);
       composed = composeRedirectHop(decision.state, {
         ...baseContext,
         cookies: browserCookiesFor(session, decision.state.url),
-        cacheValidation: cacheValidationFor(browserHttpCache(session).get(cacheKey(decision.state.url)), clock()),
       });
     }
   };

@@ -371,6 +371,7 @@ struct TransportManager {
 }
 
 struct SessionManager {
+    owned: DashMap<String, Arc<Jar>>,
     cache: Cache<String, Arc<SessionEntry>>,
 }
 
@@ -621,6 +622,7 @@ impl TransportManager {
 impl SessionManager {
     fn new() -> Self {
         Self {
+            owned: DashMap::new(),
             cache: Cache::builder()
                 .time_to_idle(Duration::from_secs(300))
                 .build(),
@@ -628,6 +630,9 @@ impl SessionManager {
     }
 
     fn jar_for(&self, session_id: &str) -> Result<Arc<Jar>> {
+        if let Some(jar) = self.owned.get(session_id) {
+            return Ok(jar.clone());
+        }
         if let Some(entry) = self.cache.get(session_id) {
             return Ok(entry.cookie_jar.clone());
         }
@@ -640,14 +645,26 @@ impl SessionManager {
     }
 
     fn create_session(&self, session_id: String) -> Result<String> {
-        let entry = Arc::new(SessionEntry {
-            cookie_jar: Arc::new(Jar::default()),
-        });
-        self.cache.insert(session_id.clone(), entry);
+        if session_id.trim().is_empty() || session_id.trim() != session_id {
+            return Err(anyhow!("Invalid session identifier"));
+        }
+        match self.owned.entry(session_id.clone()) {
+            dashmap::mapref::entry::Entry::Occupied(_) => {
+                return Err(anyhow!("Session identifier already active"));
+            }
+            dashmap::mapref::entry::Entry::Vacant(slot) => {
+                self.cache.invalidate(&session_id);
+                slot.insert(Arc::new(Jar::default()));
+            }
+        }
         Ok(session_id)
     }
 
     fn clear_session(&self, session_id: &str) -> Result<()> {
+        if let Some(jar) = self.owned.get(session_id) {
+            jar.clear();
+            return Ok(());
+        }
         let entry = self
             .cache
             .get(session_id)
@@ -658,6 +675,7 @@ impl SessionManager {
 
     fn drop_session(&self, session_id: &str) {
         self.cache.invalidate(session_id);
+        self.owned.remove(session_id);
     }
 }
 
@@ -1242,6 +1260,7 @@ mod tests {
 
     fn base_request_options() -> RequestOptions {
         RequestOptions {
+            http_version: None,
             url: "http://127.0.0.1".to_string(),
             browser: Some(BrowserEmulation::Chrome142),
             browser_os: Some(BrowserEmulationOS::MacOS),
@@ -1269,6 +1288,18 @@ mod tests {
             resolve: Vec::new(),
             event_sink: None,
         }
+    }
+
+    #[test]
+    fn duplicate_owner_cannot_replace_live_jar() {
+        let sessions = SessionManager::new();
+        let id = sessions.create_session("fixture".into()).unwrap();
+        let first = sessions.jar_for(&id).unwrap();
+        assert!(sessions.create_session(id.clone()).is_err());
+        assert!(Arc::ptr_eq(&first, &sessions.jar_for(&id).unwrap()));
+        sessions.drop_session(&id);
+        sessions.create_session(id.clone()).unwrap();
+        assert!(!Arc::ptr_eq(&first, &sessions.jar_for(&id).unwrap()));
     }
 
     #[test]

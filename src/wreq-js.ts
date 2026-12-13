@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { STATUS_CODES } from "node:http";
 import { Readable } from "node:stream";
 import { ReadableStream, TextDecoderStream, type TransformStream } from "node:stream/web";
-import { DEFAULT_REQUEST_TIMEOUT_MS } from "./browser-session.js";
+import { DEFAULT_REQUEST_TIMEOUT_MS, invalidateBrowserResponses, invalidateBrowserState } from "./browser-session.js";
 import { BROWSER_ALIASES } from "./generated-types.js";
 import { nativeRequire as require } from "./native-require.js";
 import type {
@@ -695,17 +695,13 @@ function hasHeaderName(tuples: HeaderTuple[] | undefined, name: string): boolean
   return false;
 }
 
-function hasWebSocketProtocolHeader(headers: HeadersInit | undefined): boolean {
-  const protocolHeaderName = "Sec-WebSocket-Protocol";
-  if (!headers) {
-    return false;
+function validateWebSocketNegotiation(headers: HeadersInit | undefined): void {
+  if (!headers) return;
+  const tuples = headersToTuples(headers);
+  if (hasHeaderName(tuples, "Sec-WebSocket-Extensions")) {
+    throw new RequestError("Manual WebSocket extensions are not supported; the transport owns negotiation.");
   }
-
-  return hasHeaderName(headersToTuples(headers), protocolHeaderName);
-}
-
-function assertNoManualWebSocketProtocolHeader(headers: HeadersInit | undefined): void {
-  if (hasWebSocketProtocolHeader(headers)) {
+  if (hasHeaderName(tuples, "Sec-WebSocket-Protocol")) {
     throw new RequestError("Do not set `Sec-WebSocket-Protocol` header manually; use the `protocols` option instead.");
   }
 }
@@ -1348,6 +1344,8 @@ export class Session implements SessionHandle {
     return mode.kind === "preset" ? getEmulationHeaders(mode.browser, mode.os).toTuples() : undefined;
   }
 
+  readonly contextualCookieStore = true;
+
   async fetch(input: string | URL | Request, init?: WreqRequestInit): Promise<Response> {
     this.ensureActive();
     const config: WreqRequestInit = init ? { ...init, session: this } : { session: this };
@@ -1358,6 +1356,7 @@ export class Session implements SessionHandle {
     this.ensureActive();
     try {
       nativeBinding.clearSession(this.id);
+      invalidateBrowserState(this);
     } catch (error) {
       throw new RequestError(String(error));
     }
@@ -1385,6 +1384,7 @@ export class Session implements SessionHandle {
     this.ensureActive();
     try {
       nativeBinding.setCookie(this.id, name, value, String(url));
+      invalidateBrowserState(this);
     } catch (error) {
       throw new RequestError(String(error));
     }
@@ -1427,6 +1427,7 @@ export class Session implements SessionHandle {
     }
     try {
       nativeBinding.setCookies(this.id, cookies, url === undefined ? undefined : String(url));
+      invalidateBrowserState(this);
     } catch (error) {
       throw new RequestError(String(error));
     }
@@ -1449,7 +1450,7 @@ export class Session implements SessionHandle {
 
     const normalized = normalizeSessionWebSocketArgs(urlOrOptions, options);
     validateWebSocketProtocols(normalized.options.protocols);
-    assertNoManualWebSocketProtocolHeader(normalized.options.headers);
+    validateWebSocketNegotiation(normalized.options.headers);
     const protocols = normalizeWebSocketProtocolList(normalized.options.protocols);
 
     const transportId = this.defaults.transportId;
@@ -1497,6 +1498,7 @@ export class Session implements SessionHandle {
 
     try {
       nativeBinding.dropSession(this.id);
+      invalidateBrowserState(this);
     } catch (error) {
       if (!ownsTransport || !transportId) {
         throw new RequestError(String(error));
@@ -2899,7 +2901,19 @@ export async function fetch(input: string | URL | Request, init?: WreqRequestIni
     requestOptions.headers = headerTuples;
   }
 
-  return dispatchRequest(requestOptions, url, config.signal ?? null);
+  const response = await dispatchRequest(requestOptions, url, config.signal ?? null);
+  if (config.session) {
+    if (response.rawHeaders.some(([name]) => name.toLowerCase() === "set-cookie")) {
+      invalidateBrowserState(config.session);
+    } else if (
+      !["GET", "HEAD", "OPTIONS"].includes(method.toUpperCase()) &&
+      response.status >= 200 &&
+      response.status < 400
+    ) {
+      invalidateBrowserResponses(config.session);
+    }
+  }
+  return response;
 }
 
 export async function createTransport(options?: CreateTransportOptions): Promise<Transport> {
@@ -3737,7 +3751,7 @@ export class WebSocket {
         ? protocolsOrOptions
         : normalizedOptions.protocols,
     );
-    assertNoManualWebSocketProtocolHeader(normalizedOptions.headers);
+    validateWebSocketNegotiation(normalizedOptions.headers);
     const emulationMode = resolveEmulationMode(
       normalizedOptions.browser,
       normalizedOptions.os,
@@ -4282,7 +4296,7 @@ export async function websocket(
 ): Promise<WebSocket> {
   const normalized = normalizeStandaloneWebSocketArgs(urlOrOptions, options);
   validateWebSocketProtocols(normalized.options.protocols);
-  assertNoManualWebSocketProtocolHeader(normalized.options.headers);
+  validateWebSocketNegotiation(normalized.options.headers);
   const emulationMode = resolveEmulationMode(
     normalized.options.browser,
     normalized.options.os,

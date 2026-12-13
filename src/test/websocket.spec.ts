@@ -695,7 +695,19 @@ describe("WebSocket", () => {
     );
     const target = new URL(WS_TEST_URL);
     target.searchParams.set("unsupportedExtension", "1");
-    await assert.rejects(websocket(target), /unsupported WebSocket extension/);
+    await assert.rejects(websocket(target), /invalid websocket extensions/i);
+  });
+
+  test("allows transport-negotiated compression", async () => {
+    const target = new URL(WS_TEST_URL);
+    target.searchParams.set("supportedExtension", "1");
+    const ws = await websocket(target);
+    try {
+      assert.equal(ws.extensions, "permessage-deflate");
+    } finally {
+      ws.close();
+      await waitForClose(ws);
+    }
   });
 
   test("session.websocket stores Set-Cookie from the upgrade response in the session jar", async () => {

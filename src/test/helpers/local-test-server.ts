@@ -529,6 +529,9 @@ export async function startLocalTestServer(): Promise<LocalTestServer> {
         responseHeaders.push(`Sec-WebSocket-Protocol: ${selectedProtocol}`);
       }
       if (url.searchParams.has("unsupportedExtension")) {
+        responseHeaders.push("Sec-WebSocket-Extensions: unoffered-fixture");
+      }
+      if (url.searchParams.has("supportedExtension")) {
         responseHeaders.push("Sec-WebSocket-Extensions: permessage-deflate");
       }
       for (const cookie of url.searchParams.getAll("setCookie")) {
